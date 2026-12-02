@@ -1,0 +1,17 @@
+flowchart LR
+    subgraph machine["Your computer"]
+        docs["Your design documents"]
+        subgraph product["Assistant product you run the skill in"]
+            skill["mysbd skill: instructions and fallback packs"]
+        end
+        out["Assessment file, in the place you name"]
+        checker["Checker: check-output.mjs, run when you ask"]
+    end
+    docs -->|you give them| skill
+    skill -->|writes only the assessment| out
+    out -->|checked| checker
+    repo["Planned: public repository, after the owner's read"]:::planned
+    promo["Planned: promotion command (T-515 and T-3177)"]:::planned
+    checker -.->|planned, not yet built| promo
+    promo -.->|planned| repo
+    classDef planned fill:#ffb000,stroke:#7a5200,color:#000000

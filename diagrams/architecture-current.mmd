@@ -1,0 +1,12 @@
+flowchart LR
+    subgraph machine["Your computer"]
+        docs["Your design documents"]
+        subgraph product["Assistant product you run the skill in"]
+            skill["mysbd skill: instructions and fallback packs"]
+        end
+        out["Assessment file, in the place you name"]
+        checker["Checker: check-output.mjs, run when you ask"]
+    end
+    docs -->|you give them| skill
+    skill -->|writes only the assessment| out
+    out -->|checked| checker
