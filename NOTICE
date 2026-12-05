@@ -1,0 +1,10 @@
+Third-party sources and their licences
+
+| Source | Licence |
+|---|---|
+| OWASP Top 10 for LLM Applications, 2025: https://genai.owasp.org/llm-top-10/ | Creative Commons Attribution-ShareAlike 4.0 International: https://creativecommons.org/licenses/by-sa/4.0/ |
+| NIST SP 800-30 Rev. 1: https://csrc.nist.gov/pubs/sp/800/30/r1/final | A work of the United States government. NIST asks for credit. |
+| NIST Cybersecurity Framework 2.0: https://www.nist.gov/cyberframework | A work of the United States government. NIST asks for credit. |
+| NIST SP 800-53 Rev. 5: https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final | A work of the United States government. NIST asks for credit. |
+| STRIDE (Microsoft; Shostack) | A method and six class names, described in our own words. No text is copied. |
+| Australian Bureau of Statistics, Australian and New Zealand Standard Industrial Classification (ANZSIC), 2006 (Revision 2.0): https://www.abs.gov.au/statistics/classifications/australian-and-new-zealand-standard-industrial-classification-anzsic | Creative Commons Attribution 4.0 International: https://creativecommons.org/licenses/by/4.0/ |
