@@ -1,0 +1,31 @@
+{
+  "note": "Made-up vendor, made-up reports and made-up answers only. Every case runs through the page and the Node checker, which must print the same words. A refused case changes the named answer file by replacing the first text with the second (a prefix is put in front, a text replaces the whole answer).",
+  "base": { "name": "Made-Up Vendor Pty Ltd (made up)", "supplies": "SaaS", "data": "Confidential", "iso": "yes", "soc2": "yes", "pentest": "yes" },
+  "answers": { "pass": "pass.md", "conditional": "conditional.md", "fail": "fail.md" },
+  "good": [
+    { "name": "pass-all-three-held", "answer": "pass", "held": { "iso": "yes", "soc2": "yes", "pentest": "yes" } },
+    { "name": "conditional-pass-with-gap-and-conditions", "answer": "conditional", "held": { "iso": "yes", "soc2": "no", "pentest": "yes" } },
+    { "name": "fail-with-no-reports", "answer": "fail", "held": { "iso": "no", "soc2": "no", "pentest": "no" } }
+  ],
+  "refused": [
+    { "name": "no-verdict", "from": "pass", "replace": ["- Verdict: Pass\n", ""], "held": { "iso": "yes", "soc2": "yes", "pentest": "yes" }, "codes": ["VERDICT-MISSING"] },
+    { "name": "verdict-outside-the-three", "from": "pass", "replace": ["- Verdict: Pass\n", "- Verdict: Probably fine\n"], "held": { "iso": "yes", "soc2": "yes", "pentest": "yes" }, "codes": ["VERDICT-INVALID"] },
+    { "name": "two-verdicts", "from": "pass", "replace": ["- Verdict: Pass\n", "- Verdict: Pass\n- Verdict: Fail\n"], "held": { "iso": "yes", "soc2": "yes", "pentest": "yes" }, "codes": ["VERDICT-MULTIPLE"] },
+    { "name": "no-next-review-date", "from": "pass", "replace": ["- Next review date: 2027-12-01\n", ""], "held": { "iso": "yes", "soc2": "yes", "pentest": "yes" }, "codes": ["REVIEW-DATE-MISSING"] },
+    { "name": "next-review-date-not-a-date", "from": "pass", "replace": ["2027-12-01", "next year"], "held": { "iso": "yes", "soc2": "yes", "pentest": "yes" }, "codes": ["REVIEW-DATE-MISSING"] },
+    { "name": "next-review-date-not-on-the-calendar", "from": "pass", "replace": ["2027-12-01", "2027-02-30"], "held": { "iso": "yes", "soc2": "yes", "pentest": "yes" }, "codes": ["REVIEW-DATE-MISSING"] },
+    { "name": "conditional-pass-with-no-condition", "from": "conditional", "replace": ["  - Supply a SOC 2 Type II report within 90 days.\n  - Close the open high finding and send the retest letter.\n", ""], "held": { "iso": "yes", "soc2": "no", "pentest": "yes" }, "codes": ["CONDITION-MISSING"] },
+    { "name": "missing-report-listed-as-held", "from": "conditional", "replace": ["## SOC 2 Type II\n- Status: Gap", "## SOC 2 Type II\n- Status: Held"], "held": { "iso": "yes", "soc2": "no", "pentest": "yes" }, "codes": ["GAP-AS-HELD"] },
+    { "name": "pass-with-a-gap", "from": "pass", "replace": ["## Penetration Test\n- Status: Held", "## Penetration Test\n- Status: Gap"], "held": { "iso": "yes", "soc2": "yes", "pentest": "yes" }, "codes": ["PASS-WITH-GAP"] },
+    { "name": "pass-when-the-user-lacks-a-report", "from": "pass", "replace": ["", ""], "held": { "iso": "yes", "soc2": "yes", "pentest": "no" }, "codes": ["GAP-AS-HELD", "PASS-WITH-GAP"] },
+    { "name": "report-section-missing", "from": "pass", "replace": ["## SOC 2 Type II\n- Status: Held\n- Period covered: 2025-07-01 to 2026-06-30\n- Exceptions: none noted in the made-up report.\n- User-entity controls: the customer manages its own user accounts and reviews access each quarter.\n\n", ""], "held": { "iso": "yes", "soc2": "yes", "pentest": "yes" }, "codes": ["SECTION-MISSING"] },
+    { "name": "status-neither-held-nor-gap", "from": "pass", "replace": ["## ISO 27001\n- Status: Held", "## ISO 27001\n- Status: Probably"], "held": { "iso": "yes", "soc2": "yes", "pentest": "yes" }, "codes": ["STATUS-INVALID"] },
+    { "name": "held-report-with-no-evidence", "from": "pass", "replace": ["- Validity dates: 2025-03-01 to 2028-02-29\n", "- Validity dates:\n"], "held": { "iso": "yes", "soc2": "yes", "pentest": "yes" }, "codes": ["EVIDENCE-MISSING"] },
+    { "name": "wrong-title", "from": "pass", "replace": ["# Vendor risk assessment: Made-Up Vendor Pty Ltd (made up)", "# A look at the vendor"], "held": { "iso": "yes", "soc2": "yes", "pentest": "yes" }, "codes": ["VENDOR-TITLE"] },
+    { "name": "a-dash-in-the-text", "from": "pass", "replace": ["- Exceptions: none noted", "- Exceptions: — none noted"], "held": { "iso": "yes", "soc2": "yes", "pentest": "yes" }, "codes": ["DASH"] },
+    { "name": "non-markdown-pdf-header", "from": "pass", "prefix": "%PDF-1.7\n", "held": { "iso": "yes", "soc2": "yes", "pentest": "yes" }, "codes": ["NOT-MARKDOWN"] },
+    { "name": "non-markdown-word-header", "from": "pass", "prefix": "PK\u0003\u0004", "held": { "iso": "yes", "soc2": "yes", "pentest": "yes" }, "codes": ["NOT-MARKDOWN"] },
+    { "name": "empty-paste", "from": "pass", "text": "", "held": { "iso": "yes", "soc2": "yes", "pentest": "yes" }, "codes": ["EMPTY-OUTPUT"] },
+    { "name": "spaces-only-paste", "from": "pass", "text": "   \n", "held": { "iso": "yes", "soc2": "yes", "pentest": "yes" }, "codes": ["EMPTY-OUTPUT"] }
+  ]
+}

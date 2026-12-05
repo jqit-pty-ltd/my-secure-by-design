@@ -1,0 +1,6 @@
+{
+  "note": "Made-up answers only. The made-up solution is the parcel locker notifier of the other cases.",
+  "full": { "industry": "I Transport, Postal and Warehousing", "baseline": "Industry best practice", "hosting": "Cloud", "users": "Customers", "internet": "Yes", "ai": "No", "classification": "Confidential", "personal": "Yes", "card": "No", "criticality": "Medium" },
+  "full-ai": { "industry": "I Transport, Postal and Warehousing", "baseline": "Regulatory requirements", "hosting": "SaaS", "users": "Both", "internet": "Yes", "ai": "Yes", "classification": "Restricted", "personal": "Yes", "card": "Yes", "criticality": "High" },
+  "blank": {}
+}

@@ -1,0 +1,5 @@
+interface:
+  display_name: "My Secure by Design"
+  short_description: "Draft a Secure by Design assessment; -github builds a JQiT repo's Secure by Design README (JQiT-internal)"
+policy:
+  allow_implicit_invocation: true
