@@ -8,7 +8,7 @@
 
 ## What this skill stores <!-- language-ok: the owner's own heading words, kept in sentence case -->
 
-Nothing. The skill reads the documents you give it and writes one assessment to the place you choose. It keeps no copy, no log and no memory of your documents, and it never writes into its own folder. The only thing it ever learns is how to assess better, in general words with made-up examples, and only when you approve it. Every test case in this repository is made up.
+Nothing, as the skill is built to do it. The skill reads the documents you give it and writes one assessment to the place you choose. It is told to keep no copy, no log and no memory of your documents, and never to write into its own folder. The checker has a mode that tests that folder rule when you run it, but nothing stops a run on its own. The only thing it ever learns is how to assess better, in general words with made-up examples, and only when you approve it. Every test case in this repository is made up.
 
 Every change is scanned for secrets before it can merge. The checker is built to scan for names and identifiers too, but that scan is not yet run on every change. One limit: the assistant product you run the skill in may keep its own history. Check that product's settings.
 
@@ -35,7 +35,7 @@ Licence: MIT.
 
 ## 3 · Delivery State
 
-Version 0.1, a pilot in private trial. The repository is not created yet. The generated delivery bars are added when the repository exists.
+Version 0.1, a pilot in private trial. The generated delivery bars are not added yet.
 
 <sub>source: the skill's CHANGELOG.md and changelog.d folder</sub>
 
@@ -55,7 +55,7 @@ The dark version is in `diagrams/architecture-target-dark.svg`.
 
 **Legend:** amber means planned, not built yet. Grey means built today.
 
-**Roadmap:** the pilot runs in private trial on the maintainer's own designs first. Then the owner reads this page. Then the owner decides, step by step, whether the repository is created and made public. The promotion command comes later.
+**Roadmap:** the pilot runs in private trial on the maintainer's own designs first. Then the owner reads this page. Then the owner decides, step by step, whether the repository is made public. The skill is copied into the public repository by a promotion command, never by hand.
 
 <sub>source: the skill's design papers and the roadmap, drawn with the home page recipe of the sbd-github skill</sub>
 

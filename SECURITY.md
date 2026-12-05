@@ -1,8 +1,8 @@
-# Report a security problem
+# Report a Security Problem
 
 Thank you for helping to keep this project safe.
 
-## Tell us in private
+## Tell Us in Private
 
 Please do not open a public issue for a security problem.
 
@@ -10,7 +10,7 @@ Please do not open a public issue for a security problem.
 2. Press **Report a vulnerability**.
 3. Tell us what you found and how to see it happen.
 
-## What to send
+## What to Send
 
 - What you found.
 - The steps to see it happen.
@@ -18,10 +18,10 @@ Please do not open a public issue for a security problem.
 
 Do not send a real password, key or private file. A made-up example is enough.
 
-## What happens next
+## What Happens Next
 
 We read every report. We tell you when we have read yours. We fix a real problem before we talk about it in public. We thank you by name if you want that.
 
-## What this covers
+## What This Covers
 
-This repository holds the licence and security files only. The skill is not here yet. A report about these files or the JQiT website is welcome now.
+This covers everything in this repository. A report about the JQiT website is welcome too.
