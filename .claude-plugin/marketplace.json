@@ -1,0 +1,11 @@
+{
+  "name": "my-secure-by-design",
+  "owner": { "name": "JQiT" },
+  "plugins": [
+    {
+      "name": "mysbd",
+      "source": "./",
+      "description": "Drafts a Secure by Design assessment of one solution from your design documents."
+    }
+  ]
+}

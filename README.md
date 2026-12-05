@@ -21,6 +21,37 @@ The skill's typed name is `mysbd`. Type `/mysbd` to draft an assessment, and `/m
 
 The skill is in private trial, version 0.1. It is tried on the maintainer's own designs first.
 
+### Install
+
+Pick the route for the assistant product you use. Each route marked as proven was run on a clean user folder with no earlier install.
+
+**Claude Code, by marketplace.** Run these two commands inside Claude Code:
+
+```
+/plugin marketplace add jqit-pty-ltd/my-secure-by-design
+/plugin install mysbd@my-secure-by-design
+```
+
+**Claude Code, by hand.** Copy this repository into the `skills` folder of your Claude Code configuration folder, so that `SKILL.md` sits at `skills/mysbd/SKILL.md`. On Windows the configuration folder is `%USERPROFILE%\.claude`, and on macOS and Linux it is `~/.claude`:
+
+```
+git clone https://github.com/jqit-pty-ltd/my-secure-by-design ~/.claude/skills/mysbd
+```
+
+**Codex.** Copy this repository into the `skills` folder of your Codex home folder, which is `~/.codex` unless you changed it:
+
+```
+git clone https://github.com/jqit-pty-ltd/my-secure-by-design ~/.codex/skills/mysbd
+```
+
+**The Claude app.** Not yet supported. The Skills settings of the app take an app zip, and this repository does not publish one yet. A one-step installer and the app zip are planned.
+
+**Gemini CLI.** Not yet supported. The extension route could not be proven on a clean user folder, because the Gemini CLI was not available to test it. This repository holds no Gemini extension file yet.
+
+**First run.** Start a new session, type `/mysbd`, and give it the design documents for one solution. It writes one assessment, to the place you name, and keeps nothing else.
+
+**Coming in 0.2:** a local page for the skill.
+
 My Secure by Design is one of the projects of JQiT. Its sister project is My Agentic Fleet, JQiT's agent fleet project. The two are separate projects, and each one has its own home page. The link to the My Agentic Fleet home page is withheld for now. Its repository is not public yet, so there is no address to set.
 
 Licence: MIT.

@@ -1,0 +1,7 @@
+{
+  "name": "mysbd",
+  "version": "0.1.0",
+  "description": "Drafts a Secure by Design assessment of one solution from your design documents.",
+  "license": "MIT",
+  "skills": ["./"]
+}
