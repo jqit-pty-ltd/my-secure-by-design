@@ -1,0 +1,29 @@
+{
+  "note": "Fake provider replies for the key way rows. No real provider, no real key, no real network. The text @ANSWER@ is replaced by a made-up answer from the cases. Every status, body and header here is made up by hand.",
+  "providers": {
+    "anthropic": {
+      "pass": { "status": 200, "body": { "id": "made-up-1", "type": "message", "role": "assistant", "stop_reason": "end_turn", "content": [{ "type": "text", "text": "@ANSWER@" }] } },
+      "error-status": { "status": 500, "body": { "type": "error", "error": { "type": "api_error", "message": "made-up server fault" } } },
+      "refused-key": { "status": 401, "body": { "type": "error", "error": { "type": "authentication_error", "message": "made-up key refused" } } },
+      "refused-reply": { "status": 200, "body": { "id": "made-up-2", "type": "message", "role": "assistant", "stop_reason": "refusal", "content": [{ "type": "text", "text": "I cannot help with that." }] } },
+      "cut-off": { "status": 200, "body": { "id": "made-up-3", "type": "message", "role": "assistant", "stop_reason": "max_tokens", "content": [{ "type": "text", "text": "@ANSWER@" }] } },
+      "not-a-reply": { "status": 200, "body": { "unexpected": "shape" } }
+    },
+    "openai": {
+      "pass": { "status": 200, "body": { "id": "made-up-4", "object": "chat.completion", "choices": [{ "index": 0, "finish_reason": "stop", "message": { "role": "assistant", "content": "@ANSWER@" } }] } },
+      "error-status": { "status": 503, "body": { "error": { "message": "made-up outage", "type": "server_error" } } },
+      "refused-key": { "status": 403, "body": { "error": { "message": "made-up key refused", "type": "invalid_request_error" } } },
+      "refused-reply": { "status": 200, "body": { "id": "made-up-5", "object": "chat.completion", "choices": [{ "index": 0, "finish_reason": "stop", "message": { "role": "assistant", "content": null, "refusal": "I cannot help with that." } }] } },
+      "cut-off": { "status": 200, "body": { "id": "made-up-6", "object": "chat.completion", "choices": [{ "index": 0, "finish_reason": "length", "message": { "role": "assistant", "content": "@ANSWER@" } }] } },
+      "not-a-reply": { "status": 200, "body": { "unexpected": "shape" } }
+    },
+    "google": {
+      "pass": { "status": 200, "body": { "candidates": [{ "finishReason": "STOP", "content": { "role": "model", "parts": [{ "text": "@ANSWER@" }] } }] } },
+      "error-status": { "status": 500, "body": { "error": { "code": 500, "message": "made-up server fault" } } },
+      "refused-key": { "status": 400, "body": { "error": { "code": 400, "message": "API key not valid. made-up", "status": "INVALID_ARGUMENT" } } },
+      "refused-reply": { "status": 200, "body": { "promptFeedback": { "blockReason": "SAFETY" } } },
+      "cut-off": { "status": 200, "body": { "candidates": [{ "finishReason": "MAX_TOKENS", "content": { "role": "model", "parts": [{ "text": "@ANSWER@" }] } }] } },
+      "not-a-reply": { "status": 200, "body": { "unexpected": "shape" } }
+    }
+  }
+}
