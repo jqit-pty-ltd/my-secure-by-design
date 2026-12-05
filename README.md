@@ -35,7 +35,7 @@ Licence: MIT.
 
 ## 3 · Delivery State
 
-Version 0.1, a pilot in private trial. The repository exists and is private for now. The generated delivery bars are not added yet.
+Version 0.1, a pilot in private trial. The generated delivery bars are not added yet.
 
 <sub>source: the skill's CHANGELOG.md and changelog.d folder</sub>
 
@@ -55,7 +55,7 @@ The dark version is in `diagrams/architecture-target-dark.svg`.
 
 **Legend:** amber means planned, not built yet. Grey means built today.
 
-**Roadmap:** the pilot runs in private trial on the maintainer's own designs first. Then the owner reads this page. Then the owner decides, step by step, whether the repository is made public. The promotion command comes later.
+**Roadmap:** the pilot runs in private trial on the maintainer's own designs first. Then the owner reads this page. Then the owner decides, step by step, whether the repository is made public. The skill is copied into the public repository by a promotion command, never by hand.
 
 <sub>source: the skill's design papers and the roadmap, drawn with the home page recipe of the sbd-github skill</sub>
 
