@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="864.00" height="345.60" viewBox="0 0 864.00 345.60" role="img">
+<rect x="0" y="0" width="864.00" height="345.60" fill="#FFFFFF"/>
+<rect x="15.17" y="7.97" width="161.57" height="187.97" fill="#FFFFFF" stroke="#C9CFD8" stroke-width="1.33"/>
+<rect x="15.17" y="7.97" width="161.57" height="18.24" fill="#E4E8EE" stroke="#E4E8EE" stroke-width="1.33"/>
+<text x="95.95" y="22.69" font-family="Arial, Helvetica, sans-serif" font-size="16.00" fill="#1F2430" text-anchor="middle" font-weight="700">Your Computer</text>
+<rect x="370.08" y="101.95" width="161.57" height="118.66" fill="#FFFFFF" stroke="#C9CFD8" stroke-width="1.33"/>
+<rect x="370.08" y="101.95" width="161.57" height="18.24" fill="#E4E8EE" stroke="#E4E8EE" stroke-width="1.33"/>
+<text x="450.86" y="116.67" font-family="Arial, Helvetica, sans-serif" font-size="16.00" fill="#1F2430" text-anchor="middle" font-weight="700">Your AI Assistant</text>
+<rect x="683.04" y="101.95" width="165.79" height="118.66" fill="#FFFFFF" stroke="#C9CFD8" stroke-width="1.33"/>
+<rect x="683.04" y="101.95" width="165.79" height="18.24" fill="#E4E8EE" stroke="#E4E8EE" stroke-width="1.33"/>
+<text x="765.94" y="116.67" font-family="Arial, Helvetica, sans-serif" font-size="16.00" fill="#1F2430" text-anchor="middle" font-weight="700">The Folder You Name</text>
+<rect x="15.17" y="218.98" width="161.57" height="118.66" fill="#FFFFFF" stroke="#C9CFD8" stroke-width="1.33"/>
+<rect x="15.17" y="218.98" width="161.57" height="18.24" fill="#E4E8EE" stroke="#E4E8EE" stroke-width="1.33"/>
+<text x="95.95" y="233.70" font-family="Arial, Helvetica, sans-serif" font-size="16.00" fill="#1F2430" text-anchor="middle" font-weight="700">AI Vendor</text>
+<rect x="31.20" y="111.26" width="129.60" height="56.45" fill="#FFFFFF" stroke="#C9CFD8" stroke-width="0.67"/>
+<text x="96.00" y="136.49" font-family="Arial, Helvetica, sans-serif" font-size="13.33" fill="#1F2430" text-anchor="middle">C2 Your Own</text>
+<text x="96.00" y="151.82" font-family="Arial, Helvetica, sans-serif" font-size="13.33" fill="#1F2430" text-anchor="middle">Libraries</text>
+<rect x="31.20" y="54.43" width="129.60" height="56.45" fill="#FFFFFF" stroke="#C9CFD8" stroke-width="0.67"/>
+<text x="96.00" y="79.66" font-family="Arial, Helvetica, sans-serif" font-size="13.33" fill="#1F2430" text-anchor="middle">C1 Solution</text>
+<text x="96.00" y="94.99" font-family="Arial, Helvetica, sans-serif" font-size="13.33" fill="#1F2430" text-anchor="middle">Design</text>
+<rect x="386.11" y="148.42" width="129.60" height="56.45" fill="#FFFFFF" stroke="#C9CFD8" stroke-width="0.67"/>
+<text x="450.91" y="181.31" font-family="Arial, Helvetica, sans-serif" font-size="13.33" fill="#1F2430" text-anchor="middle">C3 My SbD Skill</text>
+<rect x="700.42" y="148.42" width="129.60" height="56.45" fill="#FFFFFF" stroke="#C9CFD8" stroke-width="0.67"/>
+<text x="765.22" y="173.64" font-family="Arial, Helvetica, sans-serif" font-size="13.33" fill="#1F2430" text-anchor="middle">C5 Assessment</text>
+<text x="765.22" y="188.97" font-family="Arial, Helvetica, sans-serif" font-size="13.33" fill="#1F2430" text-anchor="middle">(Markdown)</text>
+<rect x="31.20" y="265.44" width="129.60" height="56.45" fill="#FFFFFF" stroke="#C9CFD8" stroke-width="0.67"/>
+<text x="96.00" y="290.66" font-family="Arial, Helvetica, sans-serif" font-size="13.33" fill="#1F2430" text-anchor="middle">C7 The Model You</text>
+<text x="96.00" y="306.00" font-family="Arial, Helvetica, sans-serif" font-size="13.33" fill="#1F2430" text-anchor="middle">Choose</text>
+<path d="M 160.80 82.66 L 342.70 82.66 Q 352.03 82.66 352.03 91.99 L 352.03 142.63 Q 352.03 151.97 361.37 151.97 L 372.30 151.97" fill="none" stroke="#1F2430" stroke-width="2.67" stroke-linecap="butt"/>
+<line x1="361.37" y1="151.97" x2="372.30" y2="151.97" stroke="#1F2430" stroke-width="2.67" stroke-linecap="butt"/>
+<polygon points="385.63,151.97 372.30,158.63 372.30,145.30" fill="#1F2430"/>
+<path d="M 160.80 151.97 L 345.98 151.97 Q 352.03 151.97 352.03 158.02 L 352.03 158.02 Q 352.03 164.06 358.08 164.06 L 372.30 164.06" fill="none" stroke="#1F2430" stroke-width="2.67" stroke-linecap="butt"/>
+<line x1="358.08" y1="164.06" x2="372.30" y2="164.06" stroke="#1F2430" stroke-width="2.67" stroke-linecap="butt"/>
+<polygon points="385.63,164.06 372.30,170.73 372.30,157.40" fill="#1F2430"/>
+<path d="M 176.74 266.88 L 342.70 266.88 Q 352.03 266.88 352.03 257.55 L 352.03 182.81 Q 352.03 173.47 361.37 173.47 L 372.30 173.47" fill="none" stroke="#1F2430" stroke-width="2.67" stroke-linecap="butt"/>
+<line x1="361.37" y1="173.47" x2="372.30" y2="173.47" stroke="#1F2430" stroke-width="2.67" stroke-linecap="butt"/>
+<polygon points="385.63,173.47 372.30,180.14 372.30,166.81" fill="#1F2430"/>
+<path d="M 515.71 176.64 L 657.19 176.64 Q 666.53 176.64 666.53 167.31 L 666.53 161.30 Q 666.53 151.97 675.86 151.97 L 686.79 151.97" fill="none" stroke="#1F2430" stroke-width="2.67" stroke-linecap="butt"/>
+<line x1="675.86" y1="151.97" x2="686.79" y2="151.97" stroke="#1F2430" stroke-width="2.67" stroke-linecap="butt"/>
+<polygon points="700.13,151.97 686.79,158.63 686.79,145.30" fill="#1F2430"/>
+<rect x="227.14" y="72.62" width="78.34" height="20.06" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="1.33"/>
+<text x="266.30" y="86.86" font-family="Arial, Helvetica, sans-serif" font-size="12.00" fill="#5B6472" text-anchor="middle">You give it</text>
+<rect x="227.14" y="141.94" width="58.56" height="20.06" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="1.33"/>
+<text x="256.42" y="156.17" font-family="Arial, Helvetica, sans-serif" font-size="12.00" fill="#5B6472" text-anchor="middle">Optional</text>
+<rect x="212.02" y="248.74" width="104.74" height="36.29" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="1.33"/>
+<text x="264.38" y="264.18" font-family="Arial, Helvetica, sans-serif" font-size="12.00" fill="#5B6472" text-anchor="middle">HTTPS, asks and</text>
+<text x="264.38" y="277.98" font-family="Arial, Helvetica, sans-serif" font-size="12.00" fill="#5B6472" text-anchor="middle">replies</text>
+<rect x="551.95" y="158.50" width="78.34" height="36.29" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="1.33"/>
+<text x="591.12" y="173.94" font-family="Arial, Helvetica, sans-serif" font-size="12.00" fill="#5B6472" text-anchor="middle">Writes only</text>
+<text x="591.12" y="187.74" font-family="Arial, Helvetica, sans-serif" font-size="12.00" fill="#5B6472" text-anchor="middle">this</text>
+</svg>

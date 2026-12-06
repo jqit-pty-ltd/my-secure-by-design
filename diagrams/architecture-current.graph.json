@@ -1,0 +1,75 @@
+{
+  "id": "sbd-current",
+  "zones": [
+    {
+      "id": "give",
+      "label": "Your Computer",
+      "items": [
+        {
+          "id": "c1",
+          "text": "C1 Solution Design"
+        },
+        {
+          "id": "c2",
+          "text": "C2 Your Own Libraries"
+        }
+      ]
+    },
+    {
+      "id": "asst",
+      "label": "Your AI Assistant",
+      "items": [
+        {
+          "id": "c3",
+          "text": "C3 My SbD Skill"
+        }
+      ]
+    },
+    {
+      "id": "out",
+      "label": "The Folder You Name",
+      "items": [
+        {
+          "id": "c5",
+          "text": "C5 Assessment (Markdown)"
+        }
+      ]
+    },
+    {
+      "id": "ai",
+      "label": "AI Vendor",
+      "items": [
+        {
+          "id": "c7",
+          "text": "C7 The Model You Choose"
+        }
+      ]
+    }
+  ],
+  "flows": [
+    {
+      "id": "F-01",
+      "from": "c1",
+      "to": "c3",
+      "label": "You give it"
+    },
+    {
+      "id": "F-02",
+      "from": "c2",
+      "to": "c3",
+      "label": "Optional"
+    },
+    {
+      "id": "F-03",
+      "from": "c7",
+      "to": "c3",
+      "label": "HTTPS, asks and replies"
+    },
+    {
+      "id": "F-04",
+      "from": "c3",
+      "to": "c5",
+      "label": "Writes only this"
+    }
+  ]
+}

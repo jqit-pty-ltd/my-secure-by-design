@@ -1,0 +1,139 @@
+{
+  "id": "sbd-target",
+  "zones": [
+    {
+      "id": "give",
+      "label": "What You Give",
+      "items": [
+        {
+          "id": "c1",
+          "text": "C1 Solution Design"
+        },
+        {
+          "id": "c8",
+          "text": "C8 Plain Description",
+          "change": "new"
+        },
+        {
+          "id": "c10",
+          "text": "C10 ServiceNow, Confluence, SharePoint, Jira",
+          "change": "new"
+        }
+      ]
+    },
+    {
+      "id": "page",
+      "label": "Your Browser",
+      "change": "new",
+      "items": [
+        {
+          "id": "c11",
+          "text": "C11 My SbD Page",
+          "change": "new"
+        }
+      ]
+    },
+    {
+      "id": "kit",
+      "label": "The Toolkit",
+      "change": "changed",
+      "items": [
+        {
+          "id": "c3",
+          "text": "C3 My SbD Skill"
+        },
+        {
+          "id": "c12",
+          "text": "C12 Diagram Skill",
+          "change": "new"
+        },
+        {
+          "id": "c13",
+          "text": "C13 PPT Skill",
+          "change": "new"
+        }
+      ]
+    },
+    {
+      "id": "get",
+      "label": "What You Get",
+      "items": [
+        {
+          "id": "c5",
+          "text": "C5 Markdown"
+        },
+        {
+          "id": "c14",
+          "text": "C14 Web, Word, PDF, Deck",
+          "change": "new"
+        },
+        {
+          "id": "c16",
+          "text": "C16 Prompt for Your Chat",
+          "change": "new"
+        }
+      ]
+    },
+    {
+      "id": "pub",
+      "label": "Publish, You Confirm",
+      "change": "new",
+      "items": [
+        {
+          "id": "c17",
+          "text": "C17 Confluence or SharePoint",
+          "change": "new"
+        }
+      ]
+    }
+  ],
+  "flows": [
+    {
+      "id": "F-01",
+      "from": "c1",
+      "to": "c3",
+      "label": "You give it"
+    },
+    {
+      "id": "F-06",
+      "from": "c8",
+      "to": "c11",
+      "label": "Typed in",
+      "change": "new"
+    },
+    {
+      "id": "F-07",
+      "from": "c10",
+      "to": "c3",
+      "label": "MCP, read only",
+      "change": "new"
+    },
+    {
+      "id": "F-04",
+      "from": "c3",
+      "to": "c5",
+      "label": "Writes"
+    },
+    {
+      "id": "F-08",
+      "from": "c13",
+      "to": "c14",
+      "label": "-format",
+      "change": "new"
+    },
+    {
+      "id": "F-09",
+      "from": "c11",
+      "to": "c16",
+      "label": "Writes",
+      "change": "new"
+    },
+    {
+      "id": "F-10",
+      "from": "c14",
+      "to": "c17",
+      "label": "-publish",
+      "change": "new"
+    }
+  ]
+}
