@@ -2,30 +2,74 @@
 
 # My Secure by Design
 
-**Secure by Design. AI to Scale. Enterprise Ready.**
+**A Secure by Design assessment of your solution, drafted in three steps.** You give it a design. It drafts the threat model, the controls and the risk. You approve.
 
-**SKILL - OPEN SOURCE** · tag **PILOT**
+**Part of [My Agentic Fleet](https://github.com/jqit-pty-ltd/my-agentic-fleet)** · Skill · Open source, MIT · Classification: **Public**
 
-## What this skill stores <!-- language-ok: the owner's own heading words, kept in sentence case -->
+Tags: security architecture · threat modelling · AI security · agent skill
 
-Nothing, as the skill is built to do it. The skill reads the documents you give it and writes one assessment to the place you choose. It is told to keep no copy, no log and no memory of your documents, and never to write into its own folder. The checker has a mode that tests that folder rule when you run it, but nothing stops a run on its own. The only thing it ever learns is how to assess better, in general words with made-up examples, and only when you approve it. Every test case in this repository is made up.
+This page is the product's own Secure by Design self-assessment, drafted with the skill itself from public inputs only. This is a draft assessment for review. It is not a certification.
 
-Every change is scanned for secrets before it can merge. The checker is built to scan for names and identifiers too, but that scan is not yet run on every change. One limit: the assistant product you run the skill in may keep its own history. Check that product's settings.
+[Install the Skill](#install) · [See How It Works](#how-it-works) · [Product Page](https://jqit.com.au/products/secure-by-design/)
 
-## 1 · Project Overview
+## Executive Summary
 
-My Secure by Design is a skill for an AI assistant. <!-- language-ok: the project's own name -->
-You give it the design documents for one solution, and it drafts a Secure by Design assessment of that solution. Your own documents always win. For each reference document you do not have, the skill uses a small public baseline and names that baseline in its output.
+The skill turns a solution design into a draft security assessment that a person reviews and approves.
 
-The skill's typed name is `mysbd`. Type `/mysbd` to draft an assessment, and `/mysbd -AI` to add AI threat modelling for a solution with an AI part. The only required input is the solution design.
+| 3 | 6 | 0 |
+|---|---|---|
+| **Steps.** You give a design, it drafts, you approve. Nothing changes until you say yes. | **Named public baselines.** It uses them where you have no library, so a team with no standards of its own can still start. | **Documents kept.** It is built to store nothing you give it, so your design stays with you. |
 
-The skill is in private trial, version 0.1. It is tried on the maintainer's own designs first.
+> **Note:** It runs in an AI assistant today. A page in your browser, for people who use a chat tool rather than an agent, is the next stage of the roadmap.
+
+**The ask:** run it on one design and tell us what it found. [Install the skill](#install), or [open an issue](../../issues/new/choose) with your feedback.
+
+## Who It Is For
+
+| Chat User | IDE User | Architecture Team |
+|---|---|---|
+| Executives, compliance officers and risk owners with a browser and a chat tool. Their way in is a browser page that writes a prompt for their chat. **On the roadmap.** | Security architects, solution architects and engineers with an IDE and an AI assistant. Their way in is the skill and its options. **Available now:** [install it](#install). | Security architects first, then solution and enterprise architects, sharing one team library. **On the roadmap,** growing to the enterprise architecture team. |
+
+## How It Works
+
+1. **You give it your design.** A solution architecture or design document. Add your own standards and libraries if you have them.
+
+2. **It drafts the assessment.** It splits the design into components, flows and trust boundaries. It selects threats and controls, rates the risk and fills in the assessment.
+
+3. **You approve.** It shows you the draft and waits. It makes no change until you say yes.
+
+**The command and its options**
+
+| Command | What it does | State |
+|---|---|---|
+| `/mysbd` | Drafts an assessment from your solution design. | Available |
+| `-AI` | Adds threats to models, retrieval stores, agents and tool calls (OWASP Top 10 for LLM Applications). | Available |
+| `-latest` | Checks for a newer edition of each standard. Off unless you ask. | Available |
+| `-vendor` | Runs a first vendor risk check from the vendor's own reports. | Available |
+| `-diagram` | Turns a picture of your design into a logical diagram, by the diagram skill. | Coming |
+| `-format` | Picks the output: html, md, word, pdf or ppt. Markdown works now. | Coming |
+| `-sources` | Reads ServiceNow, Confluence, SharePoint and Jira through your own MCP connection, read only. | Coming |
+| `-publish` | Publishes the assessment to Confluence or SharePoint, after you confirm. | Coming |
+
+MCP is the open standard an AI assistant uses to connect to a system. Your own connection carries your access, and JQiT holds no credential.
+
+### Sample Output
+
+A made-up example of the threat table in a draft:
+
+| Threat | Actor | Inherent | Residual |
+|---|---|---|---|
+| Prompt injection (LLM01) | Outsider | High | Medium |
+| Spoofed service identity (S) | Outsider | Medium | Low |
+| Tampered retrieval data (T) | Insider | Medium | Low |
+
+**What it shows:** each threat names its actor and its rating before and after the controls. References used: STRIDE, the OWASP Top 10 for LLM Applications and NIST SP 800-53. Our own example. Real output may differ.
 
 ### Install
 
 Pick the route for the assistant product you use. Each route marked as proven was run on a clean user folder with no earlier install.
 
-**Claude Code, by marketplace.** Run these two commands inside Claude Code:
+**Claude Code, by marketplace (proven).** Run these two commands inside Claude Code:
 
 ```
 /plugin marketplace add jqit-pty-ltd/my-secure-by-design
@@ -44,60 +88,194 @@ git clone https://github.com/jqit-pty-ltd/my-secure-by-design ~/.claude/skills/m
 git clone https://github.com/jqit-pty-ltd/my-secure-by-design ~/.codex/skills/mysbd
 ```
 
-**The Claude app.** Not yet supported. The Skills settings of the app take an app zip, and this repository does not publish one yet. A one-step installer and the app zip are planned.
+**The Claude app.** Not yet supported. The app's Skills settings take an app zip, and a one-step installer and the app zip are planned.
 
-**Gemini CLI.** Not yet supported. The extension route could not be proven on a clean user folder, because the Gemini CLI was not available to test it. This repository holds no Gemini extension file yet.
+**Gemini CLI.** Not yet proven on a clean user folder. This repository holds no Gemini extension file yet.
 
 **First run.** Start a new session, type `/mysbd`, and give it the design documents for one solution. It writes one assessment, to the place you name, and keeps nothing else.
 
-**Coming in 0.2:** a local page for the skill.
+### Your Data
 
-My Secure by Design is one of the projects of JQiT. Its sister project is My Agentic Fleet, JQiT's agent fleet project. The two are separate projects, and each one has its own home page. The link to the My Agentic Fleet home page is withheld for now. Its repository is not public yet, so there is no address to set.
+| Question | Answer | Why |
+|---|---|---|
+| Does anything reach JQiT? | **No.** | JQiT runs no server for the skill, so JQiT receives nothing. |
+| Does the AI you choose see what you send? | **Yes.** | Your assistant product may keep its own history. Check its settings. |
+| Does the skill store anything? | **No.** | It is built to keep no copy, no log and no memory of your documents. |
+| Is it free? | **Yes.** | It is open source under the MIT licence. |
 
-Licence: MIT.
+## What this skill stores <!-- language-ok: the owner's own heading words, kept in sentence case -->
 
-<sub>source: the skill's README and SKILL.md</sub>
+Nothing, as the skill is built to do it. The skill reads the documents you give it and writes one assessment to the place you choose. It is told to keep no copy, no log and no memory of your documents, and never to write into its own folder. The checker has a mode that tests that folder rule when you run it, but nothing stops a run on its own. The only thing it ever learns is how to assess better, in general words with made-up examples, and only when you approve it. Every test case in this repository is made up.
 
-## 2 · Information Classification
+Every change is scanned for secrets before it can merge. The checker is built to scan for names and identifiers too, but that scan is not yet run on every change. One limit: the assistant product you run the skill in may keep its own history. Check that product's settings.
 
-**SKILL - OPEN SOURCE**
+## Vision, Strategy and Roadmap
 
-<sub>source: the project's own classification label</sub>
+**Vision:** Secure by Design made easy. **Strategy:** from Secure by Design to Secure by Default.
 
-## 3 · Delivery State
+| Stage | What it brings | State |
+|---|---|---|
+| Technical users | The skill runs in an AI assistant. | Released |
+| Executives and compliance officers | A page in your browser. You describe the solution in plain words and get a report to read. | Next |
+| One structure | The same 16 sections on every output, with Word and PDF. | Planned |
+| The toolkit | The diagram skill and the ppt skill join it. | Planned |
+| It learns | A public baseline of rules ships with it. Your own rules sit on top. | Planned |
+| Enterprise sources | It reads your systems of record through your own connection, read only. | Planned |
+| Enterprise publish | It writes to your wiki and your document library, after you confirm each one. | Planned |
+| Stable | An enterprise installs a pinned release from its own mirror. | Planned |
+| Architecture team | A team shares its rules, and each architect keeps their own on top. | Planned |
+| Solution architecture | A design gate joins the toolkit. It gives a pass or a fix list. | Future |
+| Enterprise architecture | One review answers two questions: is the design right, and is it secure. | Future |
 
-Version 0.1, a pilot in private trial. The generated delivery bars are not added yet.
+## Its Own Assessment
 
-<sub>source: the skill's CHANGELOG.md and changelog.d folder</sub>
+The sections below are the skill's assessment of itself, in the order of the assessment template. Each is folded. Open the one you need.
 
-## 4 · Architecture View
+<details>
+<summary><b>5 · Scope and Assumptions</b></summary>
 
-### Current Initiative: The Skill as It Is Built Today
+- **In scope:** the skill folder in this repository (`SKILL.md`, its references, packs, scripts and checker) as a user installs it.
+- **Handled elsewhere:** the assistant product the skill runs in, and the AI model it calls. Each is the user's own choice and the vendor's responsibility.
+- **Assumptions:** the user runs the skill on their own machine, in an assistant product they trust. They may share their documents with that product.
+- **Documents read:** this repository's public files only.
 
-![Current view. You give design documents to the skill in your assistant product. The skill writes one assessment file. The checker reads that file.](diagrams/architecture-current-light.svg)
+</details>
 
-The dark version is in `diagrams/architecture-current-dark.svg`.
+<details>
+<summary><b>7 · Information Classification</b></summary>
 
-### Target State (Roadmap)
+- **This repository:** Public.
+- **What a user gives the skill:** the user's own class. The skill keeps none of it, so it adds no stored data of any class.
 
-![Target view. The same flow, plus two planned boxes shown in amber. The first is the public repository, after the owner's read. The second is the promotion command.](diagrams/architecture-target-light.svg)
+</details>
 
-The dark version is in `diagrams/architecture-target-dark.svg`.
+<details>
+<summary><b>8 · Architecture</b></summary>
 
-**Legend:** amber means planned, not built yet. Grey means built today.
+The skill runs inside the user's AI assistant, reads the documents the user gives it, and writes one assessment to the folder the user names.
 
-**Roadmap:** the pilot runs in private trial on the maintainer's own designs first. Then the owner reads this page. Then the owner decides, step by step, whether the repository is made public. The skill is copied into the public repository by a promotion command, never by hand.
+**Current view.** Every box and flow works today.
 
-<sub>source: the skill's design papers and the roadmap, drawn with the home page recipe of the sbd-github skill</sub>
+![Current view. On your computer, the solution design and your own libraries go to the skill in your AI assistant. The model you choose answers it over HTTPS. The skill writes only the assessment, in Markdown, to the folder you name.](diagrams/architecture-current.svg)
 
-## 5 · Architecture Alignment
+**Target view.** Orange boxes and flows are new. The blue frame has changed.
 
-The alignment rows for this project are kept in JQiT's own governance record. They are not printed on this public page.
+![Target view. You give a solution design, a plain description, or your own systems read through MCP. The toolkit holds the skill, the diagram skill and the ppt skill. A browser page writes a prompt for your chat. You get Markdown, a web report, Word, PDF or a deck, and you can publish to Confluence or SharePoint after you confirm.](diagrams/architecture-target.svg)
 
-<sub>source: JQiT's architecture-debt register, kept private</sub>
+| Id | Component | Role | Zone | Data |
+|---|---|---|---|---|
+| C1 | Solution design | The input the assessment is drawn from | Your computer | The user's class |
+| C2 | Your own libraries | Optional standards and controls that always win | Your computer | The user's class |
+| C3 | My SbD skill | Splits the design, selects threats and controls, rates the risk | Your AI assistant | None stored |
+| C5 | Assessment | The one file the skill writes | The folder you name | The user's class |
+| C7 | The model you choose | Does the reasoning for the assistant | AI vendor | Per the vendor's terms |
 
-## 6 · Risks
+| Id | From | To | Carries | Protocol |
+|---|---|---|---|---|
+| F-01 | C1 | C3 | The design documents | Local file read |
+| F-02 | C2 | C3 | The user's libraries | Local file read |
+| F-03 | C7 | C3 | The model's replies to the assistant's requests | HTTPS |
+| F-04 | C3 | C5 | The draft assessment, and nothing else | Local file write |
 
-The risk rows for this project are kept in JQiT's own risk register. They are not printed on this public page. The one limit the skill cannot control is stated under the heading above. The assistant product you run it in may keep its own history.
+The drawings and their sources are in [`diagrams/`](diagrams/). They are drawn with the jqit diagram engine.
 
-<sub>source: JQiT's risk register, kept private</sub>
+</details>
+
+<details>
+<summary><b>9 · Alignment to Reference Architecture</b></summary>
+
+| Pattern | State |
+|---|---|
+| Store nothing the user gives it | Aligned. A rule in the skill's text, and a checker mode that tests the folder. |
+| Cite a source for every statement | Aligned. The checker refuses a draft that cites an ID the libraries do not hold. |
+| A person approves before any change | Aligned. The skill drafts and waits. |
+| No internet by default | Aligned. The latest-edition check runs only when asked, and never sends the user's documents. |
+
+</details>
+
+<details>
+<summary><b>10 · Risk Rating Method</b></summary>
+
+No enterprise risk framework applies to a public open-source skill, so the ratings use a named public fallback. It is the five-level likelihood and impact scale of NIST SP 800-30 Rev. 1. Every rating here is **indicative**. Inherent risk is the risk before any control. Residual risk is the risk that remains after the controls in place.
+
+</details>
+
+<details>
+<summary><b>11 · Threat Model</b></summary>
+
+| Id | Threat | Way in | Inherent | Controls in place | Residual |
+|---|---|---|---|---|---|
+| T1 | A design document carries hidden instructions that steer the draft (prompt injection, LLM01) | F-01 | Medium | The draft waits for a person; every statement must cite a source the checker can find | Low |
+| T2 | The draft cites a threat or control that does not exist (misinformation, LLM09) | C3 | Medium | The checker refuses an ID the libraries do not hold; unverified items are marked | Low |
+| T3 | The assistant product keeps the user's documents in its own history | F-03 | Medium | The skill keeps nothing itself; the limit is stated to the user | Medium |
+| T4 | A change to the public skill brings in a secret or a tampered file | This repository | Medium | Every change is scanned for secrets; the skill is copied in only by a promotion command, never by hand | Low |
+| T5 | A run writes outside the folder the user names | F-04 | Low | A rule in the skill's text; a checker mode that tests the folder | Low |
+
+</details>
+
+<details>
+<summary><b>12 · Security Controls</b></summary>
+
+| Control | How it applies | In place | Coverage |
+|---|---|---|---|
+| Store nothing | A rule in the skill's own text | Yes | Covered |
+| Folder check | A checker mode that a person runs | Yes | Partially covered (not automatic on every run) |
+| Source on every line | The checker refuses an unknown ID | Yes | Covered |
+| Secret scan | Runs on every change before it can merge | Yes | Covered |
+| Name and identifier scan | Built into the checker | Not on every change yet | Partially covered |
+| Made-up test cases | Every case in the repository | Yes | Covered |
+
+</details>
+
+<details>
+<summary><b>13 · Third-Party Assurance</b></summary>
+
+Not applicable: the skill calls no outside service of its own. The assistant product and the AI model are the user's own choice, under the user's own agreement with each vendor.
+
+</details>
+
+<details>
+<summary><b>14 · Decisions, Deviations, Risks and Exceptions</b></summary>
+
+- **Decisions:** the skill stores nothing and drafts only. A person approves every assessment.
+
+- **Deviations:** none.
+
+- **Risks:** T3 stays at Medium because the assistant product's history is outside the skill's control. Treatment: accept, and tell the user plainly.
+
+- **Exceptions:** none.
+
+- **Proposed outcome:** aligned with the named public baselines, with one accepted risk (T3).
+
+</details>
+
+<details>
+<summary><b>15 · Open Items</b></summary>
+
+- Run the name and identifier scan on every change (supports T4).
+- Make the folder check run by itself after every run (supports T5).
+
+</details>
+
+<details>
+<summary><b>16 · References and Limitations</b></summary>
+
+- **References:** STRIDE, the threat source types of NIST SP 800-30 Rev. 1, the OWASP Top 10 for LLM Applications, NIST Cybersecurity Framework 2.0 and NIST SP 800-53 Rev. 5.
+- **Limitations:** this self-assessment reads public inputs only. Its ratings are indicative. It is a draft for review, not a certification.
+
+</details>
+
+## Take Part
+
+- **Have an idea?** [Ask for a feature](../../issues/new/choose).
+- **Found a bug?** [Open an issue](../../issues/new/choose).
+- **Security issue?** Read the [security policy](SECURITY.md).
+- **Want to follow along?** Press **Watch**.
+
+<img align="right" width="120" src="diagrams/qr.svg" alt="QR code for this repository">
+
+**Licence.** [MIT](LICENSE). **Names.** The names JQiT and My Secure by Design belong to JQIT Pty Ltd. The licence does not cover them.
+
+**Links both ways.** Product page: [jqit.com.au/products/secure-by-design](https://jqit.com.au/products/secure-by-design/) · Part of [My Agentic Fleet](https://github.com/jqit-pty-ltd/my-agentic-fleet) · Made by [JQiT](https://jqit.com.au/).
+
+Secure by Design. AI to Scale. Enterprise Ready.
