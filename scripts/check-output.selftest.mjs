@@ -335,7 +335,7 @@ expectError('an output path that is not there', run(['check', '--output', path.j
   ok(readme.includes('## What this skill stores'), 'the README carries the heading What this skill stores');
   const decl = readme.slice(readme.indexOf('## What this skill stores'), readme.indexOf('## What the skill cannot control'));
   ok(decl.includes("Nothing. The skill reads the documents you give it and writes one assessment to the place you choose. It keeps no copy, no log and no memory of your documents, and it never writes into its own folder. The only thing it ever learns is how to assess better, in general words with made-up examples, and only when you approve it. Every test case in this repository is made up."), 'the README declaration keeps the sentences whose control is built, word for word');
-  ok(decl.includes('in private trial') && decl.includes('built to do'), 'the README declaration says it is what the skill is built to do, in private trial');
+  ok(decl.includes('as the skill is built to do it') && !decl.includes('in private trial'), 'the README declaration says it is what the skill is built to do, and no longer says in private trial');
   ok(!/scanned for secrets, names and identifiers before it can merge/.test(readme), 'the README does not print the names-and-identifiers scan as a control that runs on every change');
   ok(/not yet run on every change/.test(decl), 'the README says the names-and-identifiers scan is not yet run on every change');
   ok(/assistant product[^.]*may keep its own (history|memory)/i.test(readme), 'the README says what the skill cannot control');
