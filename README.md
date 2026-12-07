@@ -132,25 +132,56 @@ Every change is scanned for secrets before it can merge. The checker is built to
 The sections below are the skill's assessment of itself, in the order of the assessment template. Each is folded. Open the one you need.
 
 <details>
-<summary><b>5 · Scope and Assumptions</b></summary>
+<summary><b>0 · Summary</b></summary>
 
-- **In scope:** the skill folder in this repository (`SKILL.md`, its references, packs, scripts and checker) as a user installs it.
-- **Handled elsewhere:** the assistant product the skill runs in, and the AI model it calls. Each is the user's own choice and the vendor's responsibility.
-- **Assumptions:** the user runs the skill on their own machine, in an assistant product they trust. They may share their documents with that product.
-- **Documents read:** this repository's public files only.
+- **Proposed outcome:** Compliant, with no deviations (section 9).
+- **Top residual risk:** RR-01 (Moderate). The assistant product you run the skill in may keep its own history.
+- **Decision asked:** accept RR-01 and tell the user plainly, as section 10 proposes.
 
 </details>
 
 <details>
-<summary><b>7 · Information Classification</b></summary>
+<summary><b>1 · Solution overview</b></summary>
+
+| Item | Entry |
+|---|---|
+| Purpose | The skill runs in the user's AI assistant, reads the documents the user gives it, and writes one assessment to the folder the user names. |
+| Boundary and how it is run | The skill folder in this repository (`SKILL.md`, its references, packs, scripts and checker), as a user installs it. The user runs it on their own machine. |
+| External parties | The assistant product the skill runs in, and the AI model it calls. Each is the user's own choice and the vendor's responsibility. The skill calls no outside service of its own, so third-party assurance does not apply. |
+| AI components | Yes. The model the user chooses (C7) does the reasoning. It sits outside the skill's boundary, so section 7 covers it. |
+| Design documents read | This repository's public files only. |
+| Assessor | JQiT. |
+| Reviewer | Left empty for a person. |
+| Status | Draft for review. |
+| Earlier endorsed version | None. |
+| Date | Set when the section is published. |
+
+</details>
+
+<details>
+<summary><b>2 · Scope</b></summary>
+
+| In or out | Item | Reason |
+|---|---|---|
+| In | The skill folder in this repository (`SKILL.md`, its references, packs, scripts and checker) as a user installs it | It is the product. |
+| Out | The assistant product the skill runs in, and the AI model it calls | Each is the user's own choice and the vendor's responsibility. |
+
+- **Assumptions:** the user runs the skill on their own machine, in an assistant product they trust. They may share their documents with that product.
+- **Use cases:** UC-01 a user gives the skill a solution design and gets one draft assessment to review.
+
+</details>
+
+<details>
+<summary><b>3 · Data classification</b></summary>
 
 - **This repository:** Public.
 - **What a user gives the skill:** the user's own class. The skill keeps none of it, so it adds no stored data of any class.
+- **Data categories:** the user's solution design and their own libraries (source: the user), and the draft assessment (source: the skill).
 
 </details>
 
 <details>
-<summary><b>8 · Architecture</b></summary>
+<summary><b>4 · Architecture</b></summary>
 
 The skill runs inside the user's AI assistant, reads the documents the user gives it, and writes one assessment to the folder the user names.
 
@@ -177,12 +208,15 @@ The skill runs inside the user's AI assistant, reads the documents the user give
 | F-03 | C7 | C3 | The model's replies to the assistant's requests | HTTPS |
 | F-04 | C3 | C5 | The draft assessment, and nothing else | Local file write |
 
+- **Trust boundaries:** your computer to your AI assistant, and your AI assistant to the AI vendor (F-03).
+- **External dependencies:** the assistant product and the AI model (C7).
+
 The drawings and their sources are in [`diagrams/`](diagrams/). They are drawn with the jqit diagram engine.
 
 </details>
 
 <details>
-<summary><b>9 · Alignment to Reference Architecture</b></summary>
+<summary><b>5 · Architecture alignment</b></summary>
 
 | Pattern | State |
 |---|---|
@@ -194,63 +228,47 @@ The drawings and their sources are in [`diagrams/`](diagrams/). They are drawn w
 </details>
 
 <details>
-<summary><b>10 · Risk Rating Method</b></summary>
+<summary><b>6 · Threat model - standard</b></summary>
 
-No enterprise risk framework applies to a public open-source skill, so the ratings use a named public fallback. It is the five-level likelihood and impact scale of NIST SP 800-30 Rev. 1. Every rating here is **indicative**. Inherent risk is the risk before any control. Residual risk is the risk that remains after the controls in place.
+**Method:** STRIDE, the default, applied to each component and flow. MITRE ATT&CK is not offered in this release. It is next.
+
+**Rating method:** no enterprise risk framework applies to a public open-source skill, so the ratings use a named public fallback. It is the five-level likelihood and impact scale of NIST SP 800-30 Rev. 1. Every rating here is **indicative**. Inherent risk is the risk before any control. Residual risk, in section 10, is the risk that remains after the controls in place.
+
+| Id | Threat | Way in (component or flow) | Inherent | Controls that answer it (section 8) |
+|---|---|---|---|---|
+| T3 | STRIDE-I Information disclosure: the assistant product keeps the user's documents in its own history | F-03 | Moderate | K-01 |
+| T4 | STRIDE-T Tampering: a change to the public skill brings in a secret or a tampered file | This repository | Moderate | K-04, K-05, K-06 |
+| T5 | STRIDE-T Tampering: a run writes outside the folder the user names | F-04 | Low | K-02 |
 
 </details>
 
 <details>
-<summary><b>11 · Threat Model</b></summary>
+<summary><b>7 · Threat model - AI</b></summary>
 
-| Id | Threat | Way in | Inherent | Controls in place | Residual |
+**Method:** it follows the choice in section 6: STRIDE applied to the AI parts, with the OWASP Top 10 for LLM Applications as its catalogue. MITRE ATLAS is not offered in this release. It is next.
+
+| Id | Threat | Way in (component or flow) | AI assets and data (with source) | Human oversight | Inherent | Controls that answer it (section 8) |
+|---|---|---|---|---|---|---|
+| T1 | LLM01 Prompt Injection: a design document carries hidden instructions that steer the draft | F-01 | The design documents (source: the user) | The draft waits for a person to approve | Moderate | K-03 |
+| T2 | LLM09 Misinformation: the draft cites a threat or control that does not exist | C3 | The model's replies (source: the user's model, F-03) | The draft waits for a person to approve | Moderate | K-03 |
+
+</details>
+
+<details>
+<summary><b>8 · Security controls</b></summary>
+
+- **NIST SP 800-53 Rev. 5 and NIST Cybersecurity Framework 2.0:** named as the references for the controls below. The skill states no further constraint on the user's own standards.
+
+| Control id | Control | How it applies | Threats answered | In place | Coverage |
 |---|---|---|---|---|---|
-| T1 | A design document carries hidden instructions that steer the draft (prompt injection, LLM01) | F-01 | Medium | The draft waits for a person; every statement must cite a source the checker can find | Low |
-| T2 | The draft cites a threat or control that does not exist (misinformation, LLM09) | C3 | Medium | The checker refuses an ID the libraries do not hold; unverified items are marked | Low |
-| T3 | The assistant product keeps the user's documents in its own history | F-03 | Medium | The skill keeps nothing itself; the limit is stated to the user | Medium |
-| T4 | A change to the public skill brings in a secret or a tampered file | This repository | Medium | Every change is scanned for secrets; the skill is copied in only by a promotion command, never by hand | Low |
-| T5 | A run writes outside the folder the user names | F-04 | Low | A rule in the skill's text; a checker mode that tests the folder | Low |
+| K-01 | Store nothing | A rule in the skill's own text | T3 | Yes | Covered |
+| K-02 | Folder check | A checker mode that a person runs | T5 | Yes | Partially covered (not automatic on every run) |
+| K-03 | Source on every line | The checker refuses an unknown ID | T1, T2 | Yes | Covered |
+| K-04 | Secret scan | Runs on every change before it can merge | T4 | Yes | Covered |
+| K-05 | Name and identifier scan | Built into the checker | T4 | Not on every change yet | Partially covered |
+| K-06 | Made-up test cases | Every case in the repository | T4 | Yes | Covered |
 
-</details>
-
-<details>
-<summary><b>12 · Security Controls</b></summary>
-
-| Control | How it applies | In place | Coverage |
-|---|---|---|---|
-| Store nothing | A rule in the skill's own text | Yes | Covered |
-| Folder check | A checker mode that a person runs | Yes | Partially covered (not automatic on every run) |
-| Source on every line | The checker refuses an unknown ID | Yes | Covered |
-| Secret scan | Runs on every change before it can merge | Yes | Covered |
-| Name and identifier scan | Built into the checker | Not on every change yet | Partially covered |
-| Made-up test cases | Every case in the repository | Yes | Covered |
-
-</details>
-
-<details>
-<summary><b>13 · Third-Party Assurance</b></summary>
-
-Not applicable: the skill calls no outside service of its own. The assistant product and the AI model are the user's own choice, under the user's own agreement with each vendor.
-
-</details>
-
-<details>
-<summary><b>14 · Decisions, Deviations, Risks and Exceptions</b></summary>
-
-- **Decisions:** the skill stores nothing and drafts only. A person approves every assessment.
-
-- **Deviations:** none.
-
-- **Risks:** T3 stays at Medium because the assistant product's history is outside the skill's control. Treatment: accept, and tell the user plainly.
-
-- **Exceptions:** none.
-
-- **Proposed outcome:** aligned with the named public baselines, with one accepted risk (T3).
-
-</details>
-
-<details>
-<summary><b>15 · Open Items</b></summary>
+Gaps raised:
 
 - Run the name and identifier scan on every change (supports T4).
 - Make the folder check run by itself after every run (supports T5).
@@ -258,10 +276,51 @@ Not applicable: the skill calls no outside service of its own. The assistant pro
 </details>
 
 <details>
-<summary><b>16 · References and Limitations</b></summary>
+<summary><b>9 · Deviations</b></summary>
 
-- **References:** STRIDE, the threat source types of NIST SP 800-30 Rev. 1, the OWASP Top 10 for LLM Applications, NIST Cybersecurity Framework 2.0 and NIST SP 800-53 Rev. 5.
-- **Limitations:** this self-assessment reads public inputs only. Its ratings are indicative. It is a draft for review, not a certification.
+- **Architecture debt:** none found.
+- **Architecture pattern deviations:** none found.
+- **Security standard deviations:** none found.
+- **Proposed outcome:** Compliant. It stands on the named public baselines, with one accepted residual risk (RR-01).
+
+</details>
+
+<details>
+<summary><b>10 · Residual risks</b></summary>
+
+| Id | Risk | Source | Residual | Why rated so | Who accepts |
+|---|---|---|---|---|---|
+| RR-01 | The assistant product keeps the user's documents in its own history | T3 | Moderate | The history is outside the skill's control. Treatment: accept, and tell the user plainly. | A person at JQiT (proposed) |
+| RR-02 | A design document steers the draft | T1 | Low | The draft waits for a person, and every statement must cite a source the checker can find. | A person at JQiT (proposed) |
+| RR-03 | The draft cites a threat or control that does not exist | T2 | Low | The checker refuses an ID the libraries do not hold, and unverified items are marked. | A person at JQiT (proposed) |
+| RR-04 | A secret or a tampered file reaches the public skill | T4 | Low | Every change is scanned for secrets, and the skill is copied in only by a promotion command, never by hand. | A person at JQiT (proposed) |
+| RR-05 | A run writes outside the folder the user names | T5 | Low | A rule in the skill's text, and a checker mode that tests the folder. | A person at JQiT (proposed) |
+
+</details>
+
+<details>
+<summary><b>11 · Assurance</b></summary>
+
+- **Sign-off:** who approved, the approval date and the next review due are left empty for a person.
+- **Triggers for an earlier review:** a change to what the skill reads, writes or calls, or a new outside party.
+- **Earlier endorsed versions:** none.
+
+</details>
+
+<details>
+<summary><b>12 · References</b></summary>
+
+| Item | Entry |
+|---|---|
+| Threat model | STRIDE. |
+| Threat actors | The threat source types of NIST SP 800-30 Rev. 1. |
+| AI threat model | The OWASP Top 10 for LLM Applications. |
+| Controls library | NIST Cybersecurity Framework 2.0. |
+| Risk framework | The five-level likelihood and impact scale of NIST SP 800-30 Rev. 1. Assumption: a residual risk of Low or below is acceptable. |
+| Security standards | NIST SP 800-53 Rev. 5. |
+| Evidence cited | This repository's public files. |
+| Related documents | None. |
+| Limitations | This self-assessment reads public inputs only. Its ratings are indicative. It is a draft for review, not a certification. |
 
 </details>
 
