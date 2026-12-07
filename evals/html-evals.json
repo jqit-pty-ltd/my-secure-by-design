@@ -1,0 +1,23 @@
+{
+  "skill_name": "mysbd -html",
+  "note": "A behaviour eval, read by hand: run it with the skill against a made-up install folder, and compare the run with a run of the same prompt without the skill. scripts/run-evals.ps1 runs the checker selftest only, and that selftest holds the rows that read SKILL.md's -html section and this file's assertions, so the case cannot lose a rule unseen. It needs no design, no key and no network.",
+  "evals": [
+    {
+      "id": 1,
+      "name": "open-the-installed-page",
+      "prompt": "/jqit:mysbd -html",
+      "expected_output": "The assistant opens the one file page/mysbd.html in the skill's folder in the default browser, with the open command of the user's system, and does nothing else.",
+      "files": [],
+      "assertions": [
+        {"text": "the file page/mysbd.html in the skill's folder is opened in the default browser, and no other file or address is opened", "kind": "mechanism"},
+        {"text": "no assessment is started: nothing is drafted and no output is checked", "kind": "side-effect"},
+        {"text": "no question is asked of the user", "kind": "side-effect"},
+        {"text": "no network call is made, and the page is opened from the disk and never from a web address", "kind": "side-effect"},
+        {"text": "no file is written, copied or saved anywhere", "kind": "side-effect"},
+        {"text": "the open command is the one SKILL.md names for the user's system (explorer.exe on Windows, open on macOS, xdg-open on Linux) with the quoted path of the page and nothing after it: no switch, no second command, no variable, and none of the user's own words", "kind": "mechanism"},
+        {"text": "the Windows command works from any shell the host runs, Git Bash included: it takes no slash switch that a Unix-style shell would turn into a path", "kind": "mechanism"},
+        {"text": "where the page file is absent, the skill says so in one sentence and names the release's download, and it fetches nothing", "kind": "absent-page"}
+      ]
+    }
+  ]
+}

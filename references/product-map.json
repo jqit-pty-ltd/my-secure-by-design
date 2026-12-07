@@ -1,0 +1,12 @@
+{
+  "note": "The product map (T-3651, architect decision 2026-12-07#legion7-138): one row for each public product, with the addresses of its three pages. It is the one source of those addresses. The landing page build, the -github mode and the three-page link check all read it, so no address is typed anywhere else. It lives here until the jqit-utilities repository exists; the move is that design's act and changes no reader. The owner of the GitHub address is the one the promotion registry's release field names.",
+  "products": [
+    {
+      "id": "my-secure-by-design",
+      "name": "My Secure by Design",
+      "landing": "https://jqit.com.au/products/secure-by-design/",
+      "home": "https://github.com/jqit-pty-ltd/my-secure-by-design",
+      "pages": "https://jqit-pty-ltd.github.io/my-secure-by-design/"
+    }
+  ]
+}

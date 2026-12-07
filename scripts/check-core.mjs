@@ -101,20 +101,38 @@ export function riskMatrix(pack) {
   return { levels, m };
 }
 
+// A level-2 heading may carry its number in front of its name ("7. Controls Table", "7) Controls Table"): the number is removed
+// before the name is matched. Only digits, optional spaces, one full stop or closing bracket and optional spaces at the very start.
+export function stripSectionNumber(text) { return text.replace(/^\d+\s*[.)]\s*/, ''); }
+
 // ---- the main check -------------------------------------------------------------------------------------------------
+// The thirteen sections of the assessment (structure v0.7, T-3673), in order: [name, heading rule, section number]. Section 7, the AI
+// threat model, is the one that is only required with -AI. A level-2 heading may carry its number in front of its name.
 export const SECTIONS = [
-  ['references used', /references used/i],
-  ['assessment overview', /assessment overview/i],
-  ['solution overview', /solution overview/i],
-  ['threat model', /threat model/i],
-  ['risk justification', /risk justification/i],
-  ['controls', /^controls/i],
-  ['deviations', /deviations/i],
-  ['open questions', /open questions/i],
-  ['evidence', /evidence/i],
+  ['summary', /^summary/i, 0],
+  ['solution overview', /solution overview/i, 1],
+  ['scope', /^scope/i, 2],
+  ['data classification', /data classification|high level only/i, 3],
+  ['architecture', /^architecture(?!\s+alignment)/i, 4],
+  ['architecture alignment', /architecture alignment/i, 5],
+  ['threat model - standard', /^threat model\b.*\bstandard/i, 6],
+  ['threat model - ai', /^threat model\b.*(?<!\w)ai\b/i, 7],
+  ['security controls', /^security controls/i, 8],
+  ['deviations', /^deviations/i, 9],
+  ['residual risks', /^residual risks/i, 10],
+  ['assurance', /^assurance/i, 11],
+  ['references', /^references/i, 12],
 ];
-export const THREAT_COLS = ['id', 'risk summary', 'threat', 'threat actor', 'attack path', 'inherent risk', 'recommended controls', 'agreed controls', 'residual risk', 'notes'];
-export const CONTROL_COLS = ['control id', 'control name', 'how it applies to this solution', 'standard referred to', 'implementation status', 'comments'];
+export const AI_SECTION = 'threat model - ai';
+export const THREAT_COLS = ['id', 'risk summary', 'threat', 'threat actor', 'attack path', 'inherent risk', 'recommended controls', 'agreed controls', 'notes'];
+export const AI_THREAT_COLS = [...THREAT_COLS, 'ai assets and data', 'human oversight'];
+export const CONTROL_COLS = ['control id', 'control name', 'how it applies to this solution', 'threat ids answered', 'standard referred to', 'implementation status', 'comments'];
+export const COMPONENT_COLS = ['id', 'name', 'role', 'trust zone', 'own data classification', 'encryption at rest', 'data location', 'other attributes'];
+export const FLOW_COLS = ['id', 'from', 'to', 'flow classification', 'protocols', 'encryption in transit', 'authn and authz', 'other attributes'];
+export const ALIGNMENT_COLS = ['pattern', 'aligned', 'comment'];
+export const DEVIATION_COLS = ['id', 'summary', 'departs from', 'new or existing', 'reason', 'implications', 'compensating controls', 'mitigation plan', 'actions', 'owner', 'exception or risk reference'];
+export const RESIDUAL_COLS = ['id', 'risk', 'source', 'residual risk', 'why rated so', 'who accepts'];
+export const DEVIATION_GROUPS = ['architecture debt', 'architecture pattern deviations', 'security standard deviations'];
 export const LABELS = [
   ['ai-threats', /(?<!\w)ai\b/i],
   ['actors', /actor/i],
@@ -168,22 +186,27 @@ export function checkAssessment({ designText, packFiles, libTexts, output, ai, l
   const src = {};
   for (const k of ['threats', 'ai-threats', 'actors', 'controls', 'risk', 'standards']) src[k] = user[k] ? { user: true, file: user[k].file, ids: user[k].ids } : { user: false, pack: packs[k], ids: packs[k].ids };
 
-  // headings and sections
-  const headings = lines.map((l, i) => { const m = l.match(/^(#{1,6})\s+(.*?)\s*$/); return m ? { i, level: m[1].length, text: m[2] } : null; }).filter(Boolean);
+  // headings and sections: each section is a level-2 heading, and a section runs to the next heading of level 1 or 2
+  const headings = lines.map((l, i) => { const m = l.match(/^(#{1,6})\s+(.*?)\s*$/); return m ? { i, level: m[1].length, text: m[1].length === 2 ? stripSectionNumber(m[2]) : m[2] } : null; }).filter(Boolean);
   if (!headings.length || headings[0].level !== 1 || !/^Secure by Design assessment: \S/.test(headings[0].text)) refuse('TITLE'); else pass('TITLE');
   const body = {};
   let from = 1;
   for (const [name, re] of SECTIONS) {
     let k = -1;
-    for (let j = from; j < headings.length; j++) if (re.test(headings[j].text)) { k = j; break; }
-    if (k < 0) { refuse('SECTION-MISSING', `section=${name}`); continue; }
-    const end = k + 1 < headings.length ? headings[k + 1].i : lines.length;
+    for (let j = from; j < headings.length; j++) if (headings[j].level === 2 && re.test(headings[j].text)) { k = j; break; }
+    if (k < 0) { if (!(name === AI_SECTION && !ai)) refuse('SECTION-MISSING', `section=${name}`); continue; }
+    let e = k + 1;
+    while (e < headings.length && headings[e].level > 2) e++;
+    const end = e < headings.length ? headings[e].i : lines.length;
     body[name] = lines.slice(headings[k].i + 1, end);
+    if (body[name].every((l) => l.trim() === '')) refuse('SECTION-EMPTY', `section=${name}`);
     from = k + 1;
   }
+  const colsOk = (t, cols) => !!t && JSON.stringify(t.header.map(normHeader)) === JSON.stringify(cols);
+  const tokensOf = (cell) => cell.split(/[,;]|\band\b/i).map((s) => firstToken(s.trim()).replace(/[.,;]+$/, '')).filter(Boolean);
 
-  // references used: one line for each library, naming what was used
-  const refLines = (body['references used'] || []).filter((l) => /^\s*(?:[-*]|\d+\.)\s+/.test(l));
+  // references: one line for each library, naming what was used, and the plain line that this is a draft and no certification
+  const refLines = (body.references || []).filter((l) => /^\s*(?:[-*]|\d+\.)\s+/.test(l));
   const byKind = {};
   for (const l of refLines) {
     const label = l.replace(/^\s*(?:[-*]|\d+\.)\s+/, '').split(':')[0];
@@ -198,12 +221,46 @@ export function checkAssessment({ designText, packFiles, libTexts, output, ai, l
       if (!low.includes(src[k].file.toLowerCase())) refuse('REF-NOT-NAMED', `library=${k}`);
     } else {
       const h = src[k].pack.head;
-      if (!low.includes(h.name.toLowerCase()) || !low.includes(h.edition.toLowerCase())) refuse('REF-NOT-NAMED', `library=${k}`);
-      if (!l.includes(h.date)) refuse('REF-DATE-MISSING', `library=${k}`);
+      // the one form of a fallback line is the pack's Name, Edition and Date, in that order, separated by commas (T-3636); a refusal says so
+      const must = `library=${k} must carry: ${h.name}, ${h.edition}, ${h.date}`;
+      if (!low.includes(h.name.toLowerCase()) || !low.includes(h.edition.toLowerCase())) refuse('REF-NOT-NAMED', must);
+      if (!l.includes(h.date)) refuse('REF-DATE-MISSING', must);
+    }
+  }
+  if (body.references && !/not a certification/i.test(body.references.join('\n'))) refuse('DRAFT-LINE-MISSING');
+
+  // section 4, architecture: the logical diagram, the component table and the flows table. Their ids are the ids the chain names.
+  const componentIds = new Set();
+  const flowIds = new Set();
+  if (body.architecture) {
+    const aText = body.architecture.join('\n');
+    const diagram = (aText.match(/```[^\n]*\n([\s\S]*?)```/) || [])[1];
+    const aTables = tablesIn(body.architecture);
+    if (diagram === undefined) refuse('DIAGRAM-MISSING');
+    if (!colsOk(aTables[0], COMPONENT_COLS)) refuse('COMPONENT-COLUMNS');
+    else {
+      aTables[0].rows.forEach((r, n) => {
+        if (r.length !== COMPONENT_COLS.length) { refuse('COMPONENT-COLUMNS', `row=${n + 1}`); return; }
+        const id = firstToken(r[0]);
+        componentIds.add(id);
+        if (diagram !== undefined && !diagram.includes(id)) refuse('DIAGRAM-ID-MISSING', `component=${id}`);
+      });
+      if (aTables[0].rows.length === 0) refuse('COMPONENT-COLUMNS', 'no rows');
+    }
+    if (!colsOk(aTables[1], FLOW_COLS)) refuse('FLOW-COLUMNS');
+    else {
+      aTables[1].rows.forEach((r, n) => {
+        if (r.length !== FLOW_COLS.length) { refuse('FLOW-COLUMNS', `row=${n + 1}`); return; }
+        flowIds.add(firstToken(r[0]));
+        if (componentIds.size && (!componentIds.has(firstToken(r[1])) || !componentIds.has(firstToken(r[2])))) refuse('CHAIN-COMPONENT-UNKNOWN', `flow-row=${n + 1}`);
+      });
     }
   }
 
-  // the threat table
+  // section 5, architecture alignment
+  if (body['architecture alignment'] && !colsOk(tablesIn(body['architecture alignment'])[0], ALIGNMENT_COLS)) refuse('ALIGNMENT-COLUMNS');
+
+  // sections 6 and 7, the threat tables
   const threatIds = new Set([...src.threats.ids.keys(), ...src['ai-threats'].ids.keys()]);
   const aiIds = new Set(src['ai-threats'].ids.keys());
   const actorIds = new Set(src.actors.ids.keys());
@@ -218,40 +275,43 @@ export function checkAssessment({ designText, packFiles, libTexts, output, ai, l
     if (matrix.m[l][i] !== r) { refuse('RISK-RATING-WRONG', `${label} row=${row} matrix`); return null; }
     return matrix.levels.indexOf(r);
   };
-  const tBody = body['threat model'];
-  const tTable = tBody ? tablesIn(tBody)[0] : null;
   const usedControls = new Set();
+  const rowIds = new Set();
   let aiCited = 0;
-  if (!tTable || JSON.stringify(tTable.header.map(normHeader)) !== JSON.stringify(THREAT_COLS)) {
-    if (tBody) refuse('THREAT-COLUMNS');
-  } else {
+  const checkThreats = (tBody, cols, label) => {
+    if (!tBody) return;
+    const tTable = tablesIn(tBody)[0];
+    if (!colsOk(tTable, cols)) { refuse('THREAT-COLUMNS'); return; }
     let prev = null;
     tTable.rows.forEach((r, n) => {
       const row = n + 1;
-      if (r.length !== THREAT_COLS.length) { refuse('THREAT-COLUMNS', `row=${row}`); return; }
+      if (r.length !== cols.length) { refuse('THREAT-COLUMNS', `row=${row}`); return; }
+      rowIds.add(firstToken(r[0]));
       const tid = firstToken(r[2]);
       if (!threatIds.has(tid)) refuse('THREAT-UNKNOWN', `row=${row}`); else if (aiIds.has(tid)) aiCited++;
       if (!actorIds.has(firstToken(r[3]))) refuse('ACTOR-UNKNOWN', `row=${row}`);
+      if ((componentIds.size || flowIds.size) && !(r[4].match(/[A-Za-z][A-Za-z0-9_.-]*/g) || []).some((w) => componentIds.has(w) || flowIds.has(w))) refuse('CHAIN-PATH-UNKNOWN', `row=${row}`);
       for (const item of r[6].split(/;|<br\s*\/?>/i).map((s) => s.trim()).filter(Boolean)) {
         const cid = firstToken(item);
         if (!controlIds.has(cid)) refuse('CONTROL-UNKNOWN', `row=${row}`); else usedControls.add(cid);
       }
       if (!isBlankOrPlaceholder(r[7])) refuse('OWNED-FIELD-FILLED', `field=agreed-controls row=${row}`);
       const inh = ratingOf(r[5], 'inherent', row);
-      ratingOf(r[8], 'residual', row);
       if (inh !== null) { if (prev !== null && inh > prev) refuse('ORDER-INHERENT', `row=${row}`); prev = inh; }
     });
-    if (tTable.rows.length === 0) refuse('THREAT-COLUMNS', 'no rows');
-  }
+    if (tTable.rows.length === 0 && label === 'standard') refuse('THREAT-COLUMNS', 'no rows');
+  };
+  checkThreats(body['threat model - standard'], THREAT_COLS, 'standard');
+  checkThreats(body[AI_SECTION], AI_THREAT_COLS, 'ai');
   if (ai && aiCited === 0) refuse('AI-MISSING');
 
-  // the controls table
-  const cBody = body.controls;
-  const cTable = cBody ? tablesIn(cBody)[0] : null;
+  // section 8, the controls table: each control names the threats it answers
+  const cBody = body['security controls'];
+  const cTables = cBody ? tablesIn(cBody) : [];
+  const cTable = cTables.find((t) => normHeader(t.header[0] || '') === 'control id') || cTables[0];
   const tableIds = new Set();
-  if (!cTable || JSON.stringify(cTable.header.map(normHeader)) !== JSON.stringify(CONTROL_COLS)) {
-    if (cBody) refuse('CONTROL-COLUMNS');
-  } else {
+  if (cBody && !colsOk(cTable, CONTROL_COLS)) refuse('CONTROL-COLUMNS');
+  else if (cBody) {
     let prevId = null;
     cTable.rows.forEach((r, n) => {
       const row = n + 1;
@@ -261,15 +321,65 @@ export function checkAssessment({ designText, packFiles, libTexts, output, ai, l
       if (!controlIds.has(id)) refuse('CONTROL-UNKNOWN', `controls-row=${row}`);
       if (prevId !== null && id < prevId) refuse('CONTROLS-UNSORTED', `row=${row}`);
       prevId = id;
-      const std = r[3].toLowerCase();
+      const answered = isBlankOrPlaceholder(r[3]) ? [] : tokensOf(r[3]);
+      if (answered.length === 0) refuse('CHAIN-THREAT-MISSING', `controls-row=${row}`);
+      else if (answered.some((x) => !rowIds.has(x))) refuse('CHAIN-THREAT-UNKNOWN', `controls-row=${row}`);
+      const std = r[4].toLowerCase();
       if (src.standards.user) {
         const names = [...src.standards.ids.entries()].flatMap(([k, v]) => [k, v]).map((s) => s.toLowerCase()).filter(Boolean);
         if (!names.some((nm) => std.includes(nm))) refuse('STANDARD-NOT-NAMED', `row=${row}`);
       } else if (!std.includes(src.standards.pack.head.name.toLowerCase())) refuse('STANDARD-NOT-NAMED', `row=${row}`);
-      if (!isBlankOrPlaceholder(r[4])) refuse('OWNED-FIELD-FILLED', `field=implementation-status row=${row}`);
+      if (!isBlankOrPlaceholder(r[5])) refuse('OWNED-FIELD-FILLED', `field=implementation-status row=${row}`);
     });
     if (cTable.rows.length === 0) refuse('CONTROL-COLUMNS', 'no rows');
     for (const c of usedControls) if (!tableIds.has(c)) refuse('CONTROL-NOT-IN-TABLE', `control=${c}`);
+  }
+
+  // section 9, deviations: three groups, each table's columns, what each departs from, and the proposed outcome
+  const deviationIds = new Set();
+  let outcome = null;
+  if (body.deviations) {
+    const dText = body.deviations.join('\n');
+    for (const g of DEVIATION_GROUPS) if (!dText.toLowerCase().includes(g)) refuse('DEVIATION-GROUP-MISSING', `group=${g}`);
+    for (const t of tablesIn(body.deviations)) {
+      if (!colsOk(t, DEVIATION_COLS)) { refuse('DEVIATION-COLUMNS'); continue; }
+      t.rows.forEach((r, n) => {
+        if (r.length !== DEVIATION_COLS.length) { refuse('DEVIATION-COLUMNS', `row=${n + 1}`); return; }
+        deviationIds.add(firstToken(r[0]));
+        if (isBlankOrPlaceholder(r[2])) refuse('DEVIATION-FROM-MISSING', `row=${n + 1}`);
+      });
+    }
+    const om = dText.match(/proposed outcome:\s*(non-compliant|compliant)\b/i);
+    if (!om) refuse('OUTCOME-MISSING'); else outcome = om[1].toLowerCase();
+  }
+
+  // section 10, residual risks: the rating follows the matrix, and each risk names where it comes from
+  const rBody = body['residual risks'];
+  if (rBody) {
+    const rTable = tablesIn(rBody)[0];
+    if (!colsOk(rTable, RESIDUAL_COLS)) refuse('RESIDUAL-COLUMNS');
+    else {
+      rTable.rows.forEach((r, n) => {
+        const row = n + 1;
+        if (r.length !== RESIDUAL_COLS.length) { refuse('RESIDUAL-COLUMNS', `row=${row}`); return; }
+        ratingOf(r[3], 'residual', row);
+        const labelled = /^(?:inherited|inherent)\b/i.test(r[2].trim());
+        const named = tokensOf(r[2].replace(/^\s*(?:inherited|inherent)\b[\s,:;-]*/i, ''));
+        if (isBlankOrPlaceholder(r[2])) refuse('CHAIN-SOURCE-MISSING', `row=${row}`);
+        else if (named.some((x) => !deviationIds.has(x) && !rowIds.has(x))) refuse('CHAIN-SOURCE-UNKNOWN', `row=${row}`);
+        else if (!labelled && named.length === 0) refuse('CHAIN-SOURCE-MISSING', `row=${row}`);
+      });
+      if (rTable.rows.length === 0) refuse('RESIDUAL-COLUMNS', 'no rows');
+    }
+  }
+
+  // section 0, the summary: three to five lines, and one outcome that agrees with section 9
+  if (body.summary) {
+    const sLines = body.summary.filter((l) => l.trim() !== '');
+    if (sLines.length < 3 || sLines.length > 5) refuse('SUMMARY-LENGTH', `lines=${sLines.length}`);
+    const sm = sLines.join('\n').match(/\b(non-compliant|compliant)\b/i);
+    if (!sm) refuse('SUMMARY-OUTCOME-MISSING');
+    else if (outcome && sm[1].toLowerCase() !== outcome) refuse('SUMMARY-OUTCOME-MISMATCH');
   }
 
   // honesty, spelling and the browse rule
@@ -321,7 +431,7 @@ export function checkVendorAnswer({ output, held }) {
   if (text.trim() === '') { refuse('EMPTY-OUTPUT'); return done(); }
   pass('MARKDOWN');
   const lines = text.split('\n');
-  const headings = lines.map((l, i) => { const m = l.match(/^(#{1,6})\s+(.*?)\s*$/); return m ? { i, level: m[1].length, text: m[2] } : null; }).filter(Boolean);
+  const headings = lines.map((l, i) => { const m = l.match(/^(#{1,6})\s+(.*?)\s*$/); return m ? { i, level: m[1].length, text: m[1].length === 2 ? stripSectionNumber(m[2]) : m[2] } : null; }).filter(Boolean);
   if (!headings.length || headings[0].level !== 1 || !/^Vendor risk assessment: \S/.test(headings[0].text)) refuse('VENDOR-TITLE'); else pass('VENDOR-TITLE');
   const wanted = [['vendor', /^vendor$/i], ...VENDOR_REPORTS.map((r) => [r.name, r.re]), ['verdict', /^verdict/i]];
   const body = {};

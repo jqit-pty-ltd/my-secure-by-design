@@ -12,6 +12,7 @@ import os from 'node:os';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
+import { riskMatrix, SECTIONS } from './check-core.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const skillDir = path.resolve(here, '..');
@@ -170,14 +171,14 @@ expectPass('no special title and no mark (the plain base)', check(base));
 
 // ---- 6. nothing invented (item 7) ------------------------------------------------------------------------------
 mutate('an invented threat', '| STRIDE-S Spoofing |', '| STRIDE-Z Mind reading |', 'THREAT-UNKNOWN');
-mutate('an invented actor', '| TS-A1 Individual outsider | Internet', '| TS-A9 Alien | Internet', 'ACTOR-UNKNOWN');
+mutate('an invented actor', '| TS-A1 Individual outsider | C-04 to C-01 over F-01 | High', '| TS-A9 Alien | C-04 to C-01 over F-01 | High', 'ACTOR-UNKNOWN');
 mutate('an invented control in the threat table', '| PR.AA Identity Management, Authentication, and Access Control |', '| PR.XX Magic shield |', 'CONTROL-UNKNOWN');
 mutate('a control in the threat table that the controls table lacks', '| DE.CM Continuous Monitoring |', '| ID.AM Asset Management |', 'CONTROL-NOT-IN-TABLE');
 mutate('an invented control in the controls table', '| DE.CM | Continuous Monitoring |', '| DE.ZZ | Continuous Monitoring |', 'CONTROL-UNKNOWN');
 
 // ---- 7. the layout and the columns -----------------------------------------------------------------------------
 mutate('a wrong title', '# Secure by Design assessment: Parcel Locker Notifier', '# Assessment of Parcel Locker Notifier', 'TITLE');
-mutate('a section missing', '## Evidence\n- design.md sections 2, 3, 4 and 5.\n', '', 'SECTION-MISSING');
+mutate('a section missing', '\n## 11. Assurance\n', '\n', 'SECTION-MISSING');
 mutate('a threat table column renamed', '| Notes |', '| Remarks |', 'THREAT-COLUMNS');
 mutate('a controls table column renamed', '| Comments |', '| Remarks |', 'CONTROL-COLUMNS');
 mutate('the risk rating does not follow the matrix', '| High, High, High |', '| High, High, Low |', 'RISK-RATING-WRONG');
@@ -217,12 +218,12 @@ expectError('an output path that is not there', run(['check', '--output', path.j
 
 // ---- 10. -latest and the browse rule (item 5) -------------------------------------------------------------------
 {
-  const claim = base.replace('## Evidence\n', '## Evidence\n- Checked the latest edition online: NIST CSF 2.1 is published.\n');
+  const claim = base.replace('- Related documents: none.\n', '- Checked the latest edition online: NIST CSF 2.1 is published.\n- Related documents: none.\n');
   expectRefuse('a browse claimed without -latest', check(claim), 'BROWSE-WITHOUT-LATEST');
-  const newer = base.replace('## Evidence\n', '## Evidence\n- A newer edition of NIST CSF is available.\n');
+  const newer = base.replace('- Related documents: none.\n', '- A newer edition of NIST CSF is available.\n- Related documents: none.\n');
   expectRefuse('a newer edition cited without -latest', check(newer), 'BROWSE-WITHOUT-LATEST');
   expectRefuse('a newer edition cited with -latest but no source and date', check(newer, { latest: true }), 'LATEST-NO-SOURCE');
-  const good = base.replace('## Evidence\n', '## Evidence\n- A newer edition of NIST CSF is available (source: https://www.nist.gov/cyberframework, 2026-11-01).\n');
+  const good = base.replace('- Related documents: none.\n', '- A newer edition of NIST CSF is available (source: https://www.nist.gov/cyberframework, 2026-11-01).\n- Related documents: none.\n');
   expectPass('a newer edition cited with -latest, a source and a date', check(good, { latest: true }));
   expectPass('-latest given and nothing newer to say', check(base, { latest: true }));
 }
@@ -334,8 +335,8 @@ expectError('an output path that is not there', run(['check', '--output', path.j
   const readme = read(path.join(skillDir, 'README.md'));
   ok(readme.includes('## What this skill stores'), 'the README carries the heading What this skill stores');
   const decl = readme.slice(readme.indexOf('## What this skill stores'), readme.indexOf('## What the skill cannot control'));
-  ok(decl.includes("Nothing. The skill reads the documents you give it and writes one assessment to the place you choose. It keeps no copy, no log and no memory of your documents, and it never writes into its own folder. The only thing it ever learns is how to assess better, in general words with made-up examples, and only when you approve it. Every test case in this repository is made up."), 'the README declaration keeps the sentences whose control is built, word for word');
-  ok(decl.includes('in private trial') && decl.includes('built to do'), 'the README declaration says it is what the skill is built to do, in private trial');
+  ok(decl.includes("Nothing, as the skill is built to do it. The skill reads the documents you give it and writes one assessment to the place you choose. It is told to keep no copy, no log and no memory of your documents, and never to write into its own folder.") && decl.includes("The only thing it ever learns is how to assess better, in general words with made-up examples, and only when you approve it. Every test case in this repository is made up."), 'the README declaration keeps the sentences whose control is built, word for word');
+  ok(decl.includes('as the skill is built to do it') && !decl.includes('in private trial'), 'the README declaration says it is what the skill is built to do, and no longer says in private trial');
   ok(!/scanned for secrets, names and identifiers before it can merge/.test(readme), 'the README does not print the names-and-identifiers scan as a control that runs on every change');
   ok(/not yet run on every change/.test(decl), 'the README says the names-and-identifiers scan is not yet run on every change');
   ok(/assistant product[^.]*may keep its own (history|memory)/i.test(readme), 'the README says what the skill cannot control');
@@ -407,6 +408,432 @@ expectError('an output path that is not there', run(['check', '--output', path.j
   expectError('a vendor check with an answer that is neither yes nor no', run(['check-vendor', '--output', path.join(modesDir, 'vendor', 'pass.md'), '--iso', 'maybe', '--soc2', 'yes', '--pentest', 'yes']));
   // the made-up cases of the two modes never carry a real name or an id shape (the made-up vendor is plainly made up)
   ok(/\(made up\)/.test(vc.base ? vc.base.name : ''), 'the made-up vendor says in its name that it is made up');
+}
+
+// ---- 15. the text, the checker and the last step agree (T-3510, decision 2026-12-05#legion7-570 item 2) -----------
+// The rows are named in evals/text-checker-evals.json. Built red first: on main the skill text names no rating words
+// and the Run end section names no checker.
+{
+  const evals = JSON.parse(read(path.join(skillDir, 'evals', 'text-checker-evals.json')) || '{}');
+  const names = (evals.evals || []).map((e) => e.name);
+  ok(JSON.stringify(names) === JSON.stringify(['rating-words-agree', 'run-end-names-the-checker', 'structure-agrees-with-draft']), 'the eval file holds the three rows, rating-words-agree, run-end-names-the-checker (T-3510) and structure-agrees-with-draft (T-3673)', names.join(','));
+
+  const skill = read(path.join(skillDir, 'SKILL.md'));
+  const fixedEnd = skill.indexOf('<!-- fixed-text-end -->');
+  const runEnd = skill.slice(skill.indexOf('## Run end'), skill.indexOf('## Rating words'));
+
+  // rating-words-agree: the words the skill text states for the table are the words the checker reads. The line sits
+  // outside the fixed block, which is the owner's verbatim prompt and is not changed here.
+  const wordsLine = skill.split('\n').find((l) => /Likelihood, impact and rating are each one of:/.test(l)) || '';
+  const words = wordsLine.replace(/^.*each one of:\s*/, '').replace(/\.\s*$/, '').split(/,\s*|\s+or\s+/).filter(Boolean);
+  ok(wordsLine !== '' && skill.indexOf(wordsLine) > fixedEnd, 'rating-words-agree: the skill text lists the rating words on one line, outside the fixed block');
+  const riskPack = read(path.join(packsDir, 'risk-scales-and-matrix.md'));
+  const matrixLevels = riskMatrix({ lines: riskPack.split('\n') }).levels;
+  ok(words.length === 5 && JSON.stringify(words.map((w) => w.toLowerCase())) === JSON.stringify(matrixLevels), 'rating-words-agree: the listed words are the five levels the checker reads, in order', `text ${words.join('/')} checker ${matrixLevels.join('/')}`);
+  const packLevels = ((riskPack.match(/^Levels, for likelihood and for impact: (.+)\.$/m) || [])[1] || '').split(/,\s*/);
+  ok(packLevels.length === 5 && JSON.stringify(words) === JSON.stringify(packLevels), 'rating-words-agree: the listed words equal the risk pack\'s own Levels line, capitals included', `text ${words.join('/')} pack ${packLevels.join('/')}`);
+  ok(!/\b(VL|VH)\b/.test(skill), 'rating-words-agree: no short form stands in for a word in the skill text');
+
+  // run-end-names-the-checker: the real file, the real command, and the checker reads that command name
+  ok(runEnd.includes('scripts/check-output.mjs') && runEnd.includes('check-learning'), 'run-end-names-the-checker: the Run end section names scripts/check-output.mjs and check-learning');
+  ok(fs.existsSync(path.join(skillDir, 'scripts', 'check-output.mjs')), 'run-end-names-the-checker: the named file exists in the skill folder');
+  ok(/'check-learning':\s*cmdCheckLearning/.test(read(checker)), 'run-end-names-the-checker: the checker\'s own command table holds check-learning');
+  const noArgs = run(['check-learning']);
+  ok(noArgs.code === 2 && /--learning is required/.test(noArgs.out), 'run-end-names-the-checker: check-learning with no arguments is read by the checker (exit 2, --learning is required)', `exit ${noArgs.code} ${noArgs.out.trim().split('\n').slice(-2).join(' | ')}`);
+  ok(/closing line/.test(runEnd) && /no learning: <reason>/.test(runEnd) && /Do not write it anywhere yourself/.test(runEnd), 'run-end-names-the-checker: the pinned Run end phrases are unchanged');
+}
+
+// ---- 19. one reference line form (T-3636, live proof of T-3230 row 9, 7 December 2026) ---------------------------------
+// The skill text, the packs and the checker agree on one form for a fallback library's line: the pack's Name, Edition and
+// Date, in that order, separated by commas. Built red first: on main the skill text gives no date and no form, and a
+// refusal does not say what the line must carry. The checker's rules are not loosened: each rows below still refuses.
+{
+  const skill = read(path.join(skillDir, 'SKILL.md'));
+  const packOf = { actors: 'actors-nist-800-30.md', controls: 'controls-nist-csf-2.md', risk: 'risk-scales-and-matrix.md', standards: 'standards-nist-800-53-families.md' };
+  const head = {};
+  for (const [k, f] of Object.entries(packOf)) {
+    const t = read(path.join(packsDir, f));
+    head[k] = Object.fromEntries(['Name', 'Edition', 'Date'].map((w) => [w, ((t.match(new RegExp(`^${w}: (.+)$`, 'm')) || [])[1] || '').trim()]));
+    ok(head[k].Name !== '' && head[k].Edition !== '' && head[k].Date !== '', `reference-line-form: the ${k} pack states its Name, Edition and Date`);
+  }
+  const labelOf = { actors: 'Threat actors', controls: 'Controls library', risk: 'Risk framework', standards: 'Security standards' };
+  // the answer: the base, with each of the four fallback lines swapped for the given text. The risk line keeps its assumption sentence.
+  const withLines = (lines) => {
+    let t = base;
+    for (const k of Object.keys(packOf)) {
+      const re = new RegExp(`^- ${labelOf[k]}: .*?(\\. Assumption:.*)?$`, 'm');
+      t = t.replace(re, (_, tail) => `- ${labelOf[k]}: ${lines[k]}${tail || ''}`);
+    }
+    return t;
+  };
+  const form = (k) => `${head[k].Name}, ${head[k].Edition}, ${head[k].Date}`;
+  const refusedFor = (res, code) => res.out.split('\n').filter((l) => l.startsWith(`REFUSED ${code} `)).map((l) => l.replace(/^REFUSED \S+ library=(\S+).*$/, '$1')).sort().join(',');
+
+  // 1. the old reading of the skill text (name and edition, no date; the risk line by its Name line alone): refused as the architect saw it
+  const oldForm = { actors: head.actors.Name, controls: `${head.controls.Name} ${head.controls.Edition}`, risk: head.risk.Name, standards: head.standards.Name };
+  const oldRes = check(withLines(oldForm));
+  expectRefuse('reference-line-form: the answer written from the old skill text (no date, the risk line by its Name line alone)', oldRes, 'REF-DATE-MISSING', 'REF-NOT-NAMED');
+  ok(refusedFor(oldRes, 'REF-DATE-MISSING') === 'actors,controls,risk,standards', 'reference-line-form: the old answer is refused for a missing date on actors, controls, risk and standards', refusedFor(oldRes, 'REF-DATE-MISSING'));
+  ok(refusedFor(oldRes, 'REF-NOT-NAMED') === 'risk', 'reference-line-form: the old answer is refused as not named on the risk line only', refusedFor(oldRes, 'REF-NOT-NAMED'));
+
+  // 2. the answer that follows the new form word for word passes
+  expectPass('reference-line-form: the answer whose four fallback lines are each Name, Edition, Date from the pack', check(withLines({ actors: form('actors'), controls: form('controls'), risk: form('risk'), standards: form('standards') })));
+
+  // 3. a line missing its date, or its edition, is still refused, and says which library
+  const full = { actors: form('actors'), controls: form('controls'), risk: form('risk'), standards: form('standards') };
+  const noDate = check(withLines({ ...full, controls: `${head.controls.Name}, ${head.controls.Edition}` }));
+  expectRefuse('reference-line-form: the controls line with its date taken off', noDate, 'REF-DATE-MISSING');
+  ok(refusedFor(noDate, 'REF-DATE-MISSING') === 'controls', 'reference-line-form: only the controls library is named as missing its date', refusedFor(noDate, 'REF-DATE-MISSING'));
+  const noEdition = check(withLines({ ...full, risk: `${head.risk.Name}, ${head.risk.Date}` }));
+  expectRefuse('reference-line-form: the risk line with its edition taken off', noEdition, 'REF-NOT-NAMED');
+  ok(refusedFor(noEdition, 'REF-NOT-NAMED') === 'risk', 'reference-line-form: only the risk library is named as not named', refusedFor(noEdition, 'REF-NOT-NAMED'));
+
+  // 4. a refusal says what the line must carry: the pack's own Name, Edition and Date
+  ok(oldRes.out.includes(`library=risk must carry: ${form('risk')}`), 'reference-line-form: a refusal for the risk line says what the line must carry (its Name, Edition and Date)', oldRes.out.split('\n').filter((l) => /library=risk/.test(l)).join(' | '));
+  ok(noDate.out.includes(`library=controls must carry: ${form('controls')}`), 'reference-line-form: a date refusal says what the controls line must carry', noDate.out.split('\n').filter((l) => /library=controls/.test(l)).join(' | '));
+
+  // 5. the skill text names the form, outside the fixed block, before the vendor mode text
+  const at = skill.indexOf('## Reference lines');
+  ok(at > skill.indexOf('<!-- fixed-text-end -->') && at < skill.indexOf('## The -Vendor Mode'), 'reference-line-form: the skill text has a Reference lines section after the fixed block and before the vendor mode');
+  const sec = at < 0 ? '' : skill.slice(at, skill.indexOf('\n## ', at + 3));
+  ok(/name, edition and date/i.test(sec) && /in that order/i.test(sec) && /separated by commas/i.test(sec), 'reference-line-form: the section says the line carries the name, edition and date, in that order, separated by commas');
+  ok(/Name:/.test(sec) && /Edition:/.test(sec) && /Date:/.test(sec) && /pack/i.test(sec), 'reference-line-form: the section says where to read them, the pack\'s own Name, Edition and Date lines');
+  ok(/user's (?:own )?(?:document|file)/i.test(sec), 'reference-line-form: the section keeps a user\'s own document named by its file');
+  ok(!/[–—]/.test(sec), 'reference-line-form: the section carries no en or em dash');
+
+  // 6. the label (T-3641, live proof of 7 December 2026): two live runs wrote each line in the pack's form but without the
+  //    library's name in front, and the checker refused them with REF-LINE-MISSING. The checker is not loosened; the skill text
+  //    now asks for the label. Built red first: on main the unlabelled answer is refused (the checker row) and the text never asks.
+  const unlabelled = (lines) => {
+    let t = base;
+    for (const k of Object.keys(packOf)) {
+      const re = new RegExp(`^- ${labelOf[k]}: .*?(\\. Assumption:.*)?$`, 'm');
+      t = t.replace(re, (_, tail) => `- ${lines[k]}${tail || ''}`);
+    }
+    return t;
+  };
+  const noLabel = check(unlabelled(full));
+  expectRefuse('reference-line-form: the four lines in the pack\'s form but with no library name in front', noLabel, 'REF-LINE-MISSING');
+  ok(refusedFor(noLabel, 'REF-LINE-MISSING').split(',').includes('actors'), 'reference-line-form: the unlabelled threat actors line is named as missing its line', refusedFor(noLabel, 'REF-LINE-MISSING'));
+  ok(/library's name/i.test(sec) && /colon/i.test(sec) && /context list/i.test(sec), 'reference-line-form: the section asks for the library\'s name from the context list, then a colon, in front of each line');
+  ok(/Threat actors:/.test(sec), 'reference-line-form: the section shows the label with one example, Threat actors:');
+}
+
+// ---- 19. a leading section number on a level-2 heading (T-3664) -----------------------------------------------------------
+// The skill text asks for each section as a level-2 heading "with its number and name" (T-3660), and the checker matched the
+// controls section with /^controls/i, so "## 7. Controls Table" was refused with SECTION-MISSING while "## Controls Table" passed.
+// The checker now removes a leading number (digits, optional spaces, a full stop or a closing bracket, optional spaces) from a
+// level-2 heading before it matches the name. Nothing else is loosened. Built red first: on main the numbered rows below are refused.
+{
+  // T-3673: the answer is in the thirteen-section structure and its headings carry their numbers, so these rows read the plain form
+  // (the same answer with the numbers taken off) and put the numbers back in each shape. Section 7 (the AI threat model) is only there with -AI.
+  const plain = base.replace(/^## \d+\. /gm, '## ');
+  const headingNames = ['Summary', 'Solution Overview', 'Scope', 'Data Classification', 'Architecture', 'Architecture Alignment', 'Threat Model - Standard', 'Security Controls', 'Deviations', 'Residual Risks', 'Assurance', 'References'];
+  const sectionKeys = ['summary', 'solution overview', 'scope', 'data classification', 'architecture', 'architecture alignment', 'threat model - standard', 'security controls', 'deviations', 'residual risks', 'assurance', 'references'];
+  const numberOf = [0, 1, 2, 3, 4, 5, 6, 8, 9, 10, 11, 12];
+  ok(headingNames.every((h) => plain.includes(`\n## ${h}\n`)), 'section-number: the base answer holds the twelve level-2 headings the rows number');
+  // number every heading, with the given mark between the number and the name (a function of the section's own number, 0 to 12)
+  const numbered = (mark, only) => {
+    let t = plain;
+    headingNames.forEach((h, i) => { if (!only || only.includes(h)) t = t.replace(`\n## ${h}\n`, `\n## ${mark(numberOf[i])}${h}\n`); });
+    return t;
+  };
+  // 1. every section numbered, in each shape the strip reads
+  expectPass('section-number: all twelve headings as "N. name"', check(numbered((n) => `${n}. `)));
+  expectPass('section-number: all twelve headings as "N) name"', check(numbered((n) => `${n}) `)));
+  expectPass('section-number: all twelve headings as "N . name" (a space before the full stop)', check(numbered((n) => `${n} . `)));
+  expectPass('section-number: a two-digit number with no space after the full stop', check(numbered((n) => `${n + 9}.`)));
+  expectPass('section-number: the plain form, no number', check(plain));
+  // 2. each name on its own, with a number (passes) and missing (refused for that section, in the same words as today)
+  headingNames.forEach((h, i) => {
+    expectPass(`section-number: only "${h}" numbered`, check(numbered((n) => `${n}. `, [h])));
+    const gone = check(numbered((n) => `${n}. `).replace(`\n## ${numberOf[i]}. ${h}\n`, '\n'));
+    expectRefuse(`section-number: "${h}" missing from the numbered answer`, gone, 'SECTION-MISSING');
+    ok(/^REFUSED SECTION-MISSING section=/m.test(gone.out) && gone.out.includes(`section=${sectionKeys[i]}`), `section-number: "${h}" missing names section=${sectionKeys[i]}`, gone.out.trim().split('\n').slice(-3).join(' | '));
+  });
+  // 3. nothing is loosened
+  expectRefuse('section-number: a numbered heading with a wrong name in the controls place', check(plain.replace('\n## Security Controls\n', '\n## 8. Governance\n')), 'SECTION-MISSING');
+  ok(check(plain.replace('\n## Security Controls\n', '\n## 8. Governance\n')).out.includes('section=security controls'), 'section-number: the wrong-name heading is refused as the controls section');
+  expectRefuse('section-number: "8 Security controls" (a number with no full stop or bracket) is not stripped', check(plain.replace('\n## Security Controls\n', '\n## 8 Security Controls\n')), 'SECTION-MISSING');
+  expectPass('section-number: "Security controls 8." (a number at the end) is not stripped and gives the answer it gives today', check(plain.replace('\n## Security Controls\n', '\n## Security Controls 8.\n')));
+  expectRefuse('section-number: a numbered level-3 heading is not stripped', check(plain.replace('\n## Security Controls\n', '\n### 8. Security Controls\n')), 'SECTION-MISSING');
+  expectRefuse('section-number: a numbered level-1 title is still refused as the title', check(base.replace(/^# Secure by Design assessment:/m, '# 1. Secure by Design assessment:')), 'TITLE');
+  // the vendor reader has the same anchored words (/^vendor$/, /^verdict/): the numbered form was refused on main, so it takes the same strip
+  const vendorPass = read(path.join(casesDir, 'modes', 'vendor', 'pass.md'));
+  const vendorNumbered = (mark) => ['Vendor', 'ISO 27001', 'SOC 2 Type II', 'Penetration Test', 'Verdict'].reduce((t, h, i) => t.replace(`\n## ${h}\n`, `\n## ${mark(i + 1)}${h}\n`), vendorPass);
+  const vcheck2 = (text) => { const f = path.join(fresh(), 'answer.md'); fs.writeFileSync(f, text); return run(['check-vendor', '--output', f, '--iso', 'yes', '--soc2', 'yes', '--pentest', 'yes']); };
+  expectPass('section-number: the plain vendor answer', vcheck2(vendorPass));
+  expectPass('section-number: the vendor answer with "N." numbers on every heading', vcheck2(vendorNumbered((n) => `${n}. `)));
+  expectPass('section-number: the vendor answer with "N)" numbers on every heading', vcheck2(vendorNumbered((n) => `${n}) `)));
+  expectRefuse('section-number: a numbered vendor heading with a wrong name', vcheck2(vendorPass.replace('\n## Verdict\n', '\n## 5. Outcome\n')), 'SECTION-MISSING');
+  expectRefuse('section-number: "5 Verdict" in the vendor answer is not stripped', vcheck2(vendorPass.replace('\n## Verdict\n', '\n## 5 Verdict\n')), 'SECTION-MISSING');
+}
+
+// ---- 20. the text says each section is a heading (T-3660, decision 2026-12-07#legion7-216 item 3) ------------------------------
+// Live proof of 7 December 2026: a model that read "Markdown, in this order" wrote the nine sections as bold lines and the checker
+// refused all nine. The checker is not loosened (it needs a heading); the skill text now says each section is one. Built red first:
+// the bold-line answer is refused today, and on main the fixed text never asks for headings.
+{
+  const sentence = 'Each section is a level-2 Markdown heading with its number and name, as listed.';
+  // T-3673: the answer holds twelve level-2 sections (the AI threat model, section 7, is only there with -AI), numbered 0 to 12 with 7 left out
+  const names = ['summary', 'solution overview', 'scope', 'data classification', 'architecture', 'architecture alignment', 'threat model - standard', 'security controls', 'deviations', 'residual risks', 'assurance', 'references'];
+  let n = 0;
+  const asBold = base.replace(/^## \d+\. (.*)$/gm, (_, name) => `**${++n}. ${name}**`);
+  ok(n === 12, 'section-headings: the base answer holds the twelve sections as level-2 headings', String(n));
+  ok(/^# Secure by Design assessment: /m.test(asBold) && !/^## /m.test(asBold), 'section-headings: the bold-line answer keeps the one level-1 title and has no level-2 heading');
+  const boldRes = check(asBold);
+  expectRefuse('section-headings: the twelve sections written as bold lines', boldRes, 'SECTION-MISSING');
+  ok(boldRes.codes.filter((c) => c === 'SECTION-MISSING').length === 12, 'section-headings: the bold-line answer is refused with SECTION-MISSING twelve times', String(boldRes.codes.filter((c) => c === 'SECTION-MISSING').length));
+  for (const name of names) ok(boldRes.out.includes(`REFUSED SECTION-MISSING section=${name}`), `section-headings: the bold-line answer is refused for the ${name} section`);
+  const asHeadings = asBold.replace(/^\*\*\d+\. (.*)\*\*$/gm, '## $1');
+  ok(asHeadings === base.replace(/^## \d+\. /gm, '## '), 'section-headings: the same answer with the twelve sections as level-2 headings is the base answer without its numbers');
+  const headRes = check(asHeadings);
+  expectPass('section-headings: the twelve sections as level-2 headings', headRes);
+  ok(!headRes.codes.includes('SECTION-MISSING'), 'section-headings: the heading answer has no SECTION-MISSING');
+
+  // the sentence says "with its number and name", so the answer a model writes from it carries the number: with the T-3664 strip
+  // (decision: option A, the checker removes a leading number) the numbered level-2 headings pass, whatever number they carry.
+  const numbered = asBold.replace(/^\*\*(\d+)\. (.*)\*\*$/gm, '## $1. $2');
+  const numRes = check(numbered);
+  expectPass('section-headings: the twelve sections as numbered level-2 headings, as the sentence asks', numRes);
+  ok(!numRes.codes.includes('SECTION-MISSING'), 'section-headings: the numbered heading answer has no SECTION-MISSING, the controls section included', numRes.codes.join(','));
+
+  // the text asks for headings: once, in the FORMAT reference file, on the line after "Markdown, in this order:"
+  const skill = read(path.join(skillDir, 'SKILL.md'));
+  const formatText = read(path.join(skillDir, 'references', 'mysbd-format.md'));
+  ok(formatText.split(sentence).length === 2, 'section-headings: the FORMAT reference file carries the heading sentence once', String(formatText.split(sentence).length - 1));
+  const fl = formatText.split('\n');
+  const at = fl.indexOf('Markdown, in this order:');
+  ok(at > 0 && fl[at + 1] === sentence && /^The title comes first/.test(fl[at + 2] || '') && /^0\. Summary: /.test(fl[at + 3] || ''), 'section-headings: the sentence is the line after "Markdown, in this order:" and before the list');
+  ok(read(path.join(casesDir, 'skill-text.supplied.md')).includes('`references/mysbd-format.md`'), 'section-headings: the supplied text names the FORMAT reference file, which carries the sentence, as a code span with no relative link (a copy in cases/ cannot resolve one)');
+  ok(skill.split(sentence).length === 1, 'section-headings: the sentence is in no part of SKILL.md, and the vendor mode text, whose list has three sections under one number, does not carry it');
+}
+
+// ---- 20b. the owner's own sentences of structure v0.7 carried word for word (T-3673, decisions 2026-12-07#legion7-362 and -379) ----
+// Built red first: on the PR head section 3 said "of the solution and its data", which dropped the owner's "High level only".
+// Each sentence is the structure file's owner text with its provenance tag taken off. It must sit once in SKILL.md and once in the supplied text.
+{
+  // the owner's full sentences sit in the FORMAT reference file; SKILL.md keeps the short section 3 rule, "High level only"
+  const skillText = read(path.join(skillDir, 'SKILL.md'));
+  const suppliedText = read(path.join(casesDir, 'skill-text.supplied.md'));
+  const formatText = read(path.join(skillDir, 'references', 'mysbd-format.md'));
+  ok(skillText.split('High level only: ').length === 2, 'owner words: SKILL.md keeps the section 3 rule "High level only:" once', String(skillText.split('High level only: ').length - 1));
+  const ownerSentences = [
+    'High level only: the information classification of the solution and of the data it handles, and the categories of data it holds (for example personal or payment data), each with its source.',
+    'the flow\'s classification (where it has one)',
+    'Pattern deviations and architecture debt go to section 9.',
+    'id, decision, alternatives, rationale, owner',
+    'A deviation counts as accepted only with both a risk reference and an approved exception.',
+    'For a design not yet in production, its limits (test data only, no customer traffic, pilot use) may be stated as a compensating control.',
+    'what triggers an earlier review (a design change, a new environment, a new supplier)',
+  ];
+  for (const s of ownerSentences) {
+    ok(formatText.split(s).length === 2, `owner words: the FORMAT reference file carries "${s.slice(0, 48)}" once`, String(formatText.split(s).length - 1));
+    ok(skillText.split(s).length === 1 && suppliedText.split(s).length === 1, `owner words: the full sentence is not repeated in SKILL.md or the supplied text ("${s.slice(0, 48)}")`);
+  }
+}
+
+// ---- 21. the thirteen-section structure of release 0.2 (T-3673, decisions 2026-12-07#legion7-362, -372, -376, -379 and -389) ------------
+// The checker's section list is structure v0.7: 0 Summary, 1 Solution overview, 2 Scope, 3 Data classification, 4 Architecture,
+// 5 Architecture alignment, 6 Threat model - standard, 7 Threat model - AI (with -AI), 8 Security controls, 9 Deviations, 10 Residual
+// risks, 11 Assurance, 12 References, with one id chain through them. Built red first: on main the old nine-section answer passes
+// and the new one is refused. Every row of the old structure stays above, re-pointed to the new text, none weakened.
+{
+  const oldOut = read(path.join(casesDir, 'old-numbering', 'output.md'));
+  const oldRes = check(oldOut, { design: path.join(casesDir, 'old-numbering', 'design.md') });
+  expectRefuse('structure: an answer in the old nine-section numbering', oldRes, 'SECTION-MISSING');
+  for (const name of ['summary', 'scope', 'data classification', 'architecture', 'architecture alignment', 'threat model - standard', 'security controls', 'residual risks', 'assurance', 'references']) {
+    ok(oldRes.out.includes(`REFUSED SECTION-MISSING section=${name}`), `structure: the old-numbering answer is refused for lacking the ${name} section`);
+  }
+  console.log(`  witness (the old-numbering answer, refusal): ${oldRes.out.split('\n').filter((l) => l.startsWith('REFUSED SECTION-MISSING')).slice(0, 2).join(' | ')}`);
+  expectPass('structure: the answer in the new structure', check(base));
+  const aiText = read(path.join(casesDir, 'ok-ai', 'output.md'));
+  const aiDesign = path.join(casesDir, 'ok-ai', 'design.md');
+  // the order is the order of the structure
+  const swapped = base.replace(/(## 2\. Scope\n[\s\S]*?\n)(## 3\. Data Classification\n[\s\S]*?\n)(## 4\. Architecture\n)/, '$2$1$3');
+  ok(swapped !== base, 'structure: the sections-out-of-order row holds the part to change');
+  expectRefuse('structure: Scope and Data classification swapped', check(swapped), 'SECTION-MISSING');
+  // section 7 is the AI threat model: required with -AI, optional without
+  expectRefuse('structure: -AI given and the AI threat model section is gone', check(aiText.replace(/## 7\. Threat Model - AI\n[\s\S]*?\n(?=## 8\.)/, ''), { design: aiDesign, ai: true }), 'SECTION-MISSING');
+  ok(check(aiText.replace(/## 7\. Threat Model - AI\n[\s\S]*?\n(?=## 8\.)/, ''), { design: aiDesign, ai: true }).out.includes('section=threat model - ai'), 'structure: the missing AI section is named threat model - ai');
+  expectPass('structure: an answer with the AI section and no -AI flag', check(aiText, { design: aiDesign }));
+  expectPass('structure: a plain answer with no AI section and no -AI flag', check(base));
+  // section 3 may carry either name (architect decision 2026-12-07#legion7-518, item 4): "Data classification" or "High level only"
+  const highLevel = base.replace('## 3. Data Classification\n', '## 3. High level only\n');
+  ok(highLevel !== base, 'structure: the high-level-only row holds the heading to change');
+  expectPass('structure: section 3 named High level only', check(highLevel));
+  // the summary: three to five lines, one outcome that agrees with section 9
+  mutate('structure: a summary of two lines', '- Top residual risks: RR-01 (Moderate), then RR-02 (Low).\n', '', 'SUMMARY-LENGTH');
+  mutate('structure: a summary of six lines', '- Decision asked:', '- Extra one.\n- Extra two.\n- Extra three.\n- Decision asked:', 'SUMMARY-LENGTH');
+  mutate('structure: a summary whose outcome is not the one of section 9', '- Proposed outcome: Non-compliant, with 1 deviation (D-01).', '- Proposed outcome: Compliant.', 'SUMMARY-OUTCOME-MISMATCH');
+  mutate('structure: a summary with no outcome', '- Proposed outcome: Non-compliant, with 1 deviation (D-01).', '- Proposed outcome: to be settled.', 'SUMMARY-OUTCOME-MISSING');
+  // every section holds something
+  expectRefuse('structure: a section with nothing under its heading', check(base.replace(/## 2\. Scope\n[\s\S]*?\n(?=## 3\.)/, '## 2. Scope\n\n')), 'SECTION-EMPTY');
+  // section 4: the diagram, the component table and the flows table
+  ok(base.includes('```\n'), 'structure: the base answer draws its logical diagram in a code block');
+  expectRefuse('structure: no logical diagram', check(base.replace(/```\n[\s\S]*?```\n/, '')), 'DIAGRAM-MISSING');
+  mutate('structure: a component the diagram leaves out', 'C-03 Resident phone --F-03--> C-02 Locker controller --F-04--> C-01', 'C-03 Resident phone --F-03--> C-01', 'DIAGRAM-ID-MISSING');
+  mutate('structure: a component table column renamed', '| Trust zone |', '| Zone |', 'COMPONENT-COLUMNS');
+  mutate('structure: a flows table column renamed', '| Encryption in transit |', '| Crypto |', 'FLOW-COLUMNS');
+  mutate('structure: a flow from a component that is not in the table', '| F-01 | C-04 | C-01 |', '| F-01 | C-09 | C-01 |', 'CHAIN-COMPONENT-UNKNOWN');
+  mutate('structure: an architecture alignment table column renamed', '| Pattern | Aligned | Comment |', '| Pattern | Fit | Comment |', 'ALIGNMENT-COLUMNS');
+  // the threat table: nine columns, the residual risk moved to section 10; the AI table adds two
+  mutate('structure: the old threat table with its residual risk column back', '| Agreed controls | Notes |\n| --- | --- | --- | --- | --- | --- | --- | --- | --- |', '| Agreed controls | Residual risk (likelihood, impact, rating) | Notes |\n| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |', 'THREAT-COLUMNS');
+  expectRefuse('structure: the AI table without its human oversight column', check(aiText.replace(' | Human oversight |', ' |').replace(' | not stated in the inputs. Owner of the answer: Platform lead. |\n', ' |\n'), { design: aiDesign, ai: true }), 'THREAT-COLUMNS');
+  mutate('structure: an attack path that names no component or flow of section 4', 'C-04 to C-01 over F-01 | High, High, High', 'the internet to the service | High, High, High', 'CHAIN-PATH-UNKNOWN');
+  // the controls table names the threats it answers
+  mutate('structure: a controls table without its threat ids column', '| Threat IDs answered |', '| Notes on threats |', 'CONTROL-COLUMNS');
+  mutate('structure: a control that answers a threat that is not in the threat model', '| Authenticate the courier system on every event | R-01 |', '| Authenticate the courier system on every event | R-77 |', 'CHAIN-THREAT-UNKNOWN');
+  mutate('structure: a control that answers no threat', '| Authenticate the courier system on every event | R-01 |', '| Authenticate the courier system on every event | |', 'CHAIN-THREAT-MISSING');
+  // section 9: three groups, the columns, the outcome, and what each deviation departs from
+  mutate('structure: the deviations lack the architecture debt group', '- Architecture debt: none found.\n', '', 'DEVIATION-GROUP-MISSING');
+  mutate('structure: the deviations lack the proposed outcome', '- Proposed outcome: Non-compliant, with the deviation above.\n', '', 'OUTCOME-MISSING');
+  mutate('structure: a deviations table column renamed', '| Mitigation plan |', '| Plan |', 'DEVIATION-COLUMNS');
+  mutate('structure: a deviation that names nothing it departs from', '| D-01 | No authentication of the courier system stated | PR.AA |', '| D-01 | No authentication of the courier system stated | |', 'DEVIATION-FROM-MISSING');
+  // section 10: its columns, the rating from the matrix, and where each risk comes from
+  mutate('structure: a residual risks table column renamed', '| Why rated so |', '| Because |', 'RESIDUAL-COLUMNS');
+  mutate('structure: a residual rating that does not follow the matrix', '| Low, High, Moderate |', '| Low, High, Very Low |', 'RISK-RATING-WRONG');
+  mutate('structure: a residual risk that comes from a deviation that is not there', '| A forged courier event creates a code | D-01 |', '| A forged courier event creates a code | D-09 |', 'CHAIN-SOURCE-UNKNOWN');
+  mutate('structure: a residual risk that names no source', '| A forged courier event creates a code | D-01 |', '| A forged courier event creates a code | |', 'CHAIN-SOURCE-MISSING');
+  expectPass('structure: a residual risk with no deviation behind it, labelled inherent', check(base.replace('| A door opening cannot be traced | R-04 |', '| A door opening cannot be traced | inherent, R-04 |')));
+  // section 12: the plain line that this is a draft and no certification
+  mutate('structure: the references lack the draft line', '- This is a draft for a person to review and not a certification.\n', '', 'DRAFT-LINE-MISSING');
+  // a person's fields stay empty in the new tables too
+  mutate('structure: an agreed control is filled in', '| PR.AA Identity Management, Authentication, and Access Control | | design.md section 3 |', '| PR.AA Identity Management, Authentication, and Access Control | Agreed | design.md section 3 |', 'OWNED-FIELD-FILLED');
+
+  // the skill text follows the draft: the FORMAT holds the thirteen sections 0 to 12, by number and name, in the draft's order.
+  // The full layout is in the reference file SKILL.md links to; the numbered list in SKILL.md must name the same sections in the same order.
+  const skillText = read(path.join(skillDir, 'SKILL.md'));
+  const formatText = read(path.join(skillDir, 'references', 'mysbd-format.md'));
+  const namesOf = (lines) => lines.filter((l) => /^\d+\. /.test(l)).map((l) => l.replace(/^\d+\. /, '').split(':')[0].split(',')[0].trim().toLowerCase());
+  const fmt = formatText.slice(formatText.indexOf('\nFORMAT\n')).split('\n');
+  const skillFmt = skillText.slice(skillText.indexOf('\nFORMAT\n'), skillText.indexOf('<!-- fixed-text-end -->')).split('\n');
+  ok(skillText.includes('(references/mysbd-format.md)'), 'skill-text: SKILL.md links the FORMAT reference file');
+  ok(JSON.stringify(namesOf(skillFmt)) === JSON.stringify(namesOf(fmt)), 'skill-text: SKILL.md lists the same sections, in the same order, as the FORMAT reference file', namesOf(skillFmt).join(' / '));
+  const draft = ['Summary', 'Solution overview', 'Scope', 'Data classification', 'Architecture', 'Architecture alignment', 'Threat model - standard', 'Threat model - AI', 'Security controls', 'Deviations', 'Residual risks', 'Assurance', 'References'];
+  draft.forEach((name, i) => {
+    const item = fmt.filter((l) => l.startsWith(`${i}. `));
+    ok(item.length === 1 && item[0].startsWith(`${i}. ${name}`), `skill-text: FORMAT section ${i} is "${name}", once`);
+  });
+  ok(fmt.filter((l) => /^\d+\. /.test(l)).length === 13, 'skill-text: the FORMAT list holds exactly thirteen numbered sections', String(fmt.filter((l) => /^\d+\. /.test(l)).length));
+  // the eval row structure-agrees-with-draft: the names in the FORMAT list equal the checker's own section list, in order
+  const fmtNames = namesOf(fmt);
+  ok(JSON.stringify(fmtNames) === JSON.stringify(SECTIONS.map(([name]) => name)), 'skill-text: the section names in the FORMAT list equal the checker\'s SECTIONS, in order', fmtNames.join(' / '));
+  ok(SECTIONS.map(([, , num]) => num).join(',') === '0,1,2,3,4,5,6,7,8,9,10,11,12', 'skill-text: the checker numbers its sections 0 to 12');
+  // the column lists in the skill are the ones the checker reads
+  for (const cols of ['ID | Risk summary | Threat (library ID and name) | Threat actor | Attack path (component and flow ids) | Inherent risk (likelihood, impact, rating) | Recommended controls (ID and name) | Agreed controls | Notes', 'Control ID | Control name | How it applies to this solution | Threat IDs answered | Standard referred to (its name) | Implementation status | Comments', 'ID | Summary | Departs from | New or existing | Reason | Implications | Compensating controls | Mitigation plan | Actions | Owner | Exception or risk reference', 'ID | Risk | Source | Residual risk (likelihood, impact, rating) | Why rated so | Who accepts']) {
+    ok(formatText.includes(cols), `skill-text: the FORMAT reference file carries the column list "${cols.slice(0, 40)}..."`);
+  }
+  // the old numbering is not cited, the gaps are raised inline, and the method choice is in CONTEXT
+  ok(!/Title: "Secure by Design|Open questions for stakeholders|Risk justification:|Deviations and risks to raise|^10\. Evidence/m.test(skillText + formatText), 'skill-text: no line of the old ten-item FORMAT is left');
+  ok(/^8\. Raise each gap inline/m.test(skillText) && !/List the open questions/.test(skillText), 'skill-text: TASK step 8 raises gaps inline, with no open-questions list');
+  ok(/threat model method is chosen once/i.test(skillText) && /STRIDE is the default/.test(skillText), 'skill-text: CONTEXT states the method choice, STRIDE the default');
+}
+
+// ---- 24. the -html option (T-3649; architect decisions 2026-12-07#legion7-090 item 2 and 2026-12-07#legion7-162 item 1) -----------------
+// The option opens the page installed beside SKILL.md in the default browser and does nothing else. The file is read, never a model. The judge below reads the
+// option's description sentence and its mode section; the rows run it on the real SKILL.md and on made-up ones that each break one rule.
+// The three open commands, word for word (the independent read of T-3649 found a trailing argument, a chained command, a variable, another file name and a file: address all passing a judge that
+// only looked for words). Each runs under any shell on its system: the Windows one is explorer.exe, which takes no switch that a Unix-style shell could turn into a path.
+const HTML_COMMAND_LINES = [
+  '- Windows: `explorer.exe "<skill folder>\u005cpage\u005cmysbd.html"`',
+  '- macOS: `open "<skill folder>/page/mysbd.html"`',
+  '- Linux: `xdg-open "<skill folder>/page/mysbd.html"`',
+];
+function htmlOptionProblems(skillText) {
+  const found = [];
+  const desc = (skillText.match(/^description:.*$/m) || [''])[0];
+  const at = skillText.search(/^## The -Html Mode\s*$/m);
+  if (!/-html\b/.test(desc) || at < 0) found.push('HTML-OPTION-MISSING');
+  if (at < 0) return found;
+  const rest = skillText.slice(at).split('\n').slice(1);
+  const end = rest.findIndex((l) => /^## /.test(l));
+  const body = (end < 0 ? rest : rest.slice(0, end)).join('\n');
+  if (!/does one thing/i.test(body) || !/opens? the (?:local )?page/i.test(body) || !/page\/mysbd\.html/.test(body)) found.push('HTML-NOT-THE-INSTALLED-PAGE');
+  if (!/does not draft an assessment/i.test(body) || !/makes no network call/i.test(body) || !/does not write a file/i.test(body)) found.push('HTML-NOT-NOTHING-ELSE');
+  // an order to do more than open the page: draft or assess, reach the network, write or copy a file, or put the user's own words into the open command
+  const orders = body.split('\n').filter((l) => !/\b(?:does not|do not|never|makes no|add nothing)\b/i.test(l));
+  if (orders.some((l) => /\b(?:draft|write|fill in|complete)\b[^.\n]*\b(?:assessment|threat model)\b|\bthen (?:run|start|draft|assess)\b/i.test(l))) found.push('HTML-DOES-MORE-ASSESS');
+  if (orders.some((l) => /\b(?:fetch|download|request|call|visit)\b[^.\n]*\b(?:network|online|address|url|server|site)\b|\bcurl\b|\bwget\b|\bInvoke-WebRequest\b/i.test(l))) found.push('HTML-DOES-MORE-NETWORK');
+  if (orders.some((l) => /\b(?:save|copy|create|write|store)\b[^.\n]*\b(?:file|folder|copy|log)\b/i.test(l))) found.push('HTML-DOES-MORE-WRITE');
+  if (orders.some((l) => /\b(?:add|append|pass|put|insert|include)\b[^.\n]*\b(?:user's|users|user)\b[^.\n]*\b(?:words|text|input|path|name|argument)\b[^.\n]*\b(?:command|open)\b|<user[^>\n]*>/i.test(l))) found.push('HTML-DOES-MORE-USER-TEXT');
+  if (/https?:\/\/|\bgithub\.io\b|\bwww\./i.test(body)) found.push('HTML-NAMES-AN-ADDRESS');
+  if (!/works? with no network/i.test(body)) found.push('HTML-NEEDS-NETWORK');
+  // the commands: exactly the three bullet lines above and no other bullet, no other code span that carries a command or the page path
+  const bullets = body.split('\n').filter((l) => /^\s*[-*] /.test(l)).map((l) => l.replace(/\s+$/, ''));
+  const spans = body.match(/`[^`]*`/g) || [];
+  const sameLines = bullets.length === HTML_COMMAND_LINES.length && HTML_COMMAND_LINES.every((l, i) => bullets[i] === l);
+  const pathSpans = spans.filter((s) => /<skill folder>/.test(s));
+  if (!sameLines || pathSpans.length !== HTML_COMMAND_LINES.length || spans.some((s) => !pathSpans.includes(s) && s !== '`-html`' && s !== '`page/mysbd.html`')) found.push('HTML-COMMAND-CHANGED');
+  return found;
+}
+{
+  const realSkill = read(path.join(skillDir, 'SKILL.md'));
+  // the made-up skill: the real one with its -html parts taken out, so it holds the other options and no -html line
+  const stripHtml = (t) => t.replace(/ Add -html[^.]*\./, '').replace(/^## The -Html Mode[\s\S]*?(?=^## )/m, '');
+  const noHtml = stripHtml(realSkill);
+  ok(/-vendor/.test(noHtml.match(/^description:.*$/m)[0]) && noHtml.includes('## The -GitHub Mode') && !/-html\b/.test(noHtml.match(/^description:.*$/m)[0]) && !/^## The -Html Mode/m.test(noHtml), 'html-option: the made-up skill keeps the other options and has no -html line');
+  // done when 1: a skill with no -html line is caught; the real one passes. On clean main the real file has no -html line, so this row is red there.
+  const noneFound = htmlOptionProblems(noHtml);
+  ok(noneFound.includes('HTML-OPTION-MISSING'), 'html-option: a skill with the other options and no -html line is refused', noneFound.join(','));
+  const realDesc = (realSkill.match(/^description:.*$/m) || [''])[0];
+  const optionLine = (realDesc.match(/Add -html[^.]*\./) || ['no -html sentence in the description'])[0];
+  const realFound = htmlOptionProblems(realSkill);
+  ok(realFound.length === 0, `html-option: the real SKILL.md carries the -html line and its section, and passes (${optionLine})`, realFound.join(','));
+  console.log(`  witness (the -html option line): ${optionLine}`);
+  // done when 2: the section says it does nothing else; each extra action, put into a made-up section, is refused
+  const realSection = (realSkill.match(/^## The -Html Mode[\s\S]*?(?=^## |$(?![\s\S]))/m) || [''])[0];
+  ok(realSection.length > 0 && /does one thing/i.test(realSection) && /does not draft an assessment/i.test(realSection) && /makes no network call/i.test(realSection) && /does not write a file/i.test(realSection), 'html-option: the real section says it does one thing, drafts no assessment, makes no network call and writes no file');
+  const withExtra = (line) => realSkill.replace(realSection, realSection.trimEnd() + '\n\n' + line + '\n\n');
+  for (const [what, line, code] of [
+    ['draft an assessment', 'After the page opens, draft the assessment for the design the user attached.', 'HTML-DOES-MORE-ASSESS'],
+    ['call the network', 'Then fetch the newest page from the online address and open that one.', 'HTML-DOES-MORE-NETWORK'],
+    ['write a file', 'Save a copy of the page to the user\'s folder and open the copy.', 'HTML-DOES-MORE-WRITE'],
+    ['take the user\'s text into the open command', 'Add the user\'s own words to the end of the open command.', 'HTML-DOES-MORE-USER-TEXT'],
+  ]) {
+    const res = htmlOptionProblems(withExtra(line));
+    ok(res.includes(code), `html-option: a section that also tells the assistant to ${what} is refused (${code})`, res.join(','));
+    console.log(`  witness (html-option refusal, ${what}): ${res.join(',') || 'none'}`);
+  }
+  // done when 10: the installed offline page, never an address, and it works with no network
+  ok(/`page\/mysbd\.html`/.test(realSection) && !/https?:\/\/|github\.io|www\./i.test(realSection) && /works with no network/i.test(realSection), 'html-option: the real section names the installed file page/mysbd.html, no web address, and says the page works with no network');
+  for (const [what, line] of [['the hosted Pages address', 'Open https://jqit-pty-ltd.github.io/my-secure-by-design/ in the browser.'], ['a www address', 'Open www.example.com in the browser.']]) {
+    const res = htmlOptionProblems(withExtra(line));
+    ok(res.includes('HTML-NAMES-AN-ADDRESS'), `html-option: a section that names ${what} is refused`, res.join(','));
+  }
+  const noNet = htmlOptionProblems(realSkill.replace(realSection, realSection.replace(/works with no network/gi, 'works well')));
+  ok(noNet.includes('HTML-NEEDS-NETWORK'), 'html-option: a section that does not say the page works with no network is refused');
+  // the three commands are pinned word for word: the real section carries them exactly, and each mutation of each command is refused (trailing argument, chained command, variable, another file, a file address)
+  ok(HTML_COMMAND_LINES.every((l) => realSection.includes(l + '\n')), 'html-option: the real section carries the three open commands word for word');
+  const mutations = [
+    ['a trailing %1', (c) => c.replace(/"`$/, ' %1"`')],
+    ['a chained command', (c) => c.replace(/"`$/, '"; echo hi`')],
+    ['an $ARGUMENTS variable', (c) => c.replace(/"`$/, ' $ARGUMENTS"`')],
+    ['a different file name', (c) => c.replace('mysbd.html', 'other.html')],
+    ['a file:/// address', (c) => c.replace(/"<skill folder>[^"]*"/, '"file:///<skill folder>/page/mysbd.html"')],
+    ['an extra switch before the path', (c) => c.replace(/^(- [A-Za-z]+: `)(\S+) /, '$1$2 /c ')],
+  ];
+  for (const [what, fn] of mutations) {
+    const res = HTML_COMMAND_LINES.map((l) => htmlOptionProblems(realSkill.replace(l, fn(l))));
+    ok(res.every((r) => r.includes('HTML-COMMAND-CHANGED')), `html-option: a real section whose open command has ${what} is refused for each of the three systems (HTML-COMMAND-CHANGED)`, res.map((r) => r.join('+') || 'none').join(' | '));
+  }
+  const fourth = htmlOptionProblems(withExtra('- BSD: `open "<skill folder>/page/mysbd.html"`'));
+  ok(fourth.includes('HTML-COMMAND-CHANGED'), 'html-option: a fourth command line is refused');
+  console.log(`  witness (html-option command pin): ${mutations.length * 3 + 1} mutations of the three commands each read HTML-COMMAND-CHANGED`);
+  // the other rules of the file still hold with the new section in it
+  ok(!/[–—]/.test(realSkill) && Buffer.byteLength(realSkill) < 13000, 'html-option: SKILL.md still has no en or em dash and stays under the 13,000-byte line', String(Buffer.byteLength(realSkill)));
+  ok(realSkill.indexOf('## The -Html Mode') > realSkill.indexOf('<!-- fixed-text-end -->'), 'html-option: the new section sits after the fixed block, so the fixed text is untouched');
+  const noHtmlFixed = (t) => t.slice(t.indexOf('<!-- fixed-text-begin -->'), t.indexOf('<!-- fixed-text-end -->'));
+  ok(noHtmlFixed(realSkill) === noHtmlFixed(noHtml) && noHtmlFixed(realSkill).length > 1000, 'html-option: the fixed block is byte for byte the same with and without the -html parts');
+  // done when 3: the eval case file
+  const evalFile = path.join(skillDir, 'evals', 'html-evals.json');
+  let cases = null;
+  try { cases = JSON.parse(read(evalFile)); } catch { cases = null; }
+  const c0 = cases && Array.isArray(cases.evals) && cases.evals.length === 1 ? cases.evals[0] : null;
+  ok(!!c0 && c0.prompt === '/jqit:mysbd -html', 'html-option: evals/html-evals.json holds one case and its prompt is /jqit:mysbd -html');
+  const asserts = c0 ? c0.assertions.map((a) => a.text.toLowerCase()).join(' | ') : '';
+  for (const [label, re] of [['the page file in the skill folder is opened', /page\/mysbd\.html[^|]*opened|opens[^|]*page\/mysbd\.html/], ['no assessment is started', /no assessment/], ['no question is asked', /no question/], ['no network call is made', /no network call/],
+    ['no file is written', /no file is written/], ['an absent page is said in one sentence with the release\'s download named', /absent[^|]*one sentence[^|]*download|one sentence[^|]*download/]]) ok(re.test(asserts), `html-option: the eval case asserts ${label}`);
 }
 
 fs.rmSync(tmpRoot, { recursive: true, force: true });
