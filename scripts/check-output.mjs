@@ -103,6 +103,7 @@ function capBigrams(s) {
 function vocab() {
   const text = [];
   text.push(readText(path.join(skillDir, 'SKILL.md'), 'SKILL.md'));
+  text.push(readText(path.join(skillDir, 'references', 'mysbd-format.md'), 'references/mysbd-format.md'));
   for (const e of listDir(path.join(skillDir, 'packs'), 'the packs folder')) if (e.isFile() && e.name.endsWith('.md')) text.push(readText(path.join(skillDir, 'packs', e.name), e.name));
   const all = text.join('\n');
   return { words: new Set(wordsOf(all)), ids: idTokens(all) };

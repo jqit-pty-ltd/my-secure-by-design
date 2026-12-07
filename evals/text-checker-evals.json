@@ -1,0 +1,44 @@
+{
+  "skill_name": "mysbd text and checker agreement",
+  "note": "Deterministic rows (T-3510). scripts/check-output.selftest.mjs reads this file and runs each row on the skill's own files: no model, no network, no real design. The rows were built red first: on agentkit main each one fails, and each passes once the SKILL.md text and the checker agree. The rating words are stated outside the fixed block, which is the owner's verbatim prompt.",
+  "evals": [
+    {
+      "id": 1,
+      "name": "rating-words-agree",
+      "expected_output": "SKILL.md, outside the fixed block, says likelihood, impact and rating are each one of five full words, and they are the words the checker reads from the risk matrix.",
+      "files": ["SKILL.md", "scripts/check-core.mjs", "packs/risk-scales-and-matrix.md"],
+      "assertions": [
+        {"text": "the skill text lists the rating words on one line that starts 'Likelihood, impact and rating are each one of:', outside the fixed block", "kind": "text"},
+        {"text": "the listed words, lower-cased and in order, equal the levels riskMatrix reads from the risk pack", "kind": "agreement"},
+        {"text": "the listed words equal the risk pack's own 'Levels' line, spelling and capitals included", "kind": "agreement"},
+        {"text": "no short form (VL, VH) stands in for a word in the skill text", "kind": "text"}
+      ]
+    },
+    {
+      "id": 2,
+      "name": "run-end-names-the-checker",
+      "expected_output": "The Run end section of SKILL.md names the checker by its real file, scripts/check-output.mjs, and its real command, check-learning, and the checker reads that command name.",
+      "files": ["SKILL.md", "scripts/check-output.mjs"],
+      "assertions": [
+        {"text": "the Run end section names scripts/check-output.mjs and check-learning", "kind": "text"},
+        {"text": "the named file exists in the skill folder", "kind": "mechanism"},
+        {"text": "the checker's own command table holds check-learning", "kind": "mechanism"},
+        {"text": "running check-learning with no arguments exits 2 and says --learning is required, so the name is read and the check did not run", "kind": "mechanism"},
+        {"text": "the pinned Run end phrases are unchanged: closing line, no learning: <reason>, Do not write it anywhere yourself", "kind": "no-change"}
+      ]
+    },
+    {
+      "id": 3,
+      "name": "structure-agrees-with-draft",
+      "expected_output": "The FORMAT list in SKILL.md holds the thirteen sections of structure v0.7, numbered 0 to 12, in the same order and under the same names as the checker's section list, and an answer in the old nine-section numbering is refused by section name.",
+      "files": ["SKILL.md", "scripts/check-core.mjs", "cases/old-numbering/output.md"],
+      "assertions": [
+        {"text": "the FORMAT list holds thirteen numbered sections, 0 to 12, and no line of the old ten-item list is left", "kind": "structure"},
+        {"text": "the section names in the FORMAT list, lower-cased, equal the names in the checker's SECTIONS, in order", "kind": "agreement"},
+        {"text": "TASK step 8 raises gaps inline and the skill text asks for no open-questions list", "kind": "text"},
+        {"text": "CONTEXT states the method choice once, with STRIDE as the default", "kind": "text"},
+        {"text": "the old-numbering answer is refused with SECTION-MISSING for each section it lacks, and the new answer passes", "kind": "mechanism"}
+      ]
+    }
+  ]
+}
