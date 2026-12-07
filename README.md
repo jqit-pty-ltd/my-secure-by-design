@@ -117,7 +117,7 @@ Every change is scanned for secrets before it can merge. The checker is built to
 |---|---|---|
 | Technical users | The skill runs in an AI assistant. | Released |
 | Executives and compliance officers | A page in your browser. You describe the solution in plain words and get a report to read. | Next |
-| One structure | The same 16 sections on every output, with Word and PDF. | Planned |
+| One structure | One structure for every output, with Word and PDF. | Planned |
 | The toolkit | The diagram skill and the ppt skill join it. | Planned |
 | It learns | A public baseline of rules ships with it. Your own rules sit on top. | Planned |
 | Enterprise sources | It reads your systems of record through your own connection, read only. | Planned |
