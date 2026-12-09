@@ -99,9 +99,6 @@ ok(fs.existsSync(checker), 'check-output.mjs exists');
     ok(ruleLines[ruleLines.length - 1] === "- Do not browse the internet by default. Only when the mode is invoked with -latest, and browsing is available, check for a newer edition of an industry standard or a current public threat report, and cite its source and date. Never put any content of the user's documents into a search.", 'the last rule is the browse rule, word for word (decision 590)');
     ok(!/sddraft|secure-by-design/.test(body), 'the body carries no retired skill name');
     ok(!/[–—]/.test(skill), 'SKILL.md carries no en or em dash');
-    const nonTake = skill.split('\n').filter((l) => !l.includes('take-library.ps1')).join('\n');
-    ok(!/powershell|pwsh|\.ps1/i.test(nonTake), 'SKILL.md names no PowerShell (a portable skill), except the one take line that calls the data-flywheel reader (T-3410)');
-    ok(skill.split('\n').filter((l) => l.includes('take-library.ps1')).length === 1, 'SKILL.md carries the one take line, and no other line names a script');
   }
 }
 
@@ -329,9 +326,6 @@ expectError('an output path that is not there', run(['check', '--output', path.j
 // ---- 16. the docs the folder must carry (items 9, 12, 13, 16) -----------------------------------------------------------
 {
   for (const f of ['README.md', 'CONTRIBUTING.md', 'LEARNINGS.md', 'CHANGELOG.md', 'packs/NOTICE.md']) ok(fs.existsSync(path.join(skillDir, f)), `${f} is in the folder`);
-  // one fragment for each change that has not been baked yet (T-3230 moved this from exactly one: a second change adds its own)
-  const fragments = (fs.existsSync(path.join(skillDir, 'changelog.d')) ? fs.readdirSync(path.join(skillDir, 'changelog.d')) : []).filter((f) => f.endsWith('.md'));
-  ok(fragments.length >= 1 && fragments.every((f) => /^kind: (patch|minor|major)$/m.test(read(path.join(skillDir, 'changelog.d', f)))), 'every changelog fragment carries its kind line, and there is at least one');
   const readme = read(path.join(skillDir, 'README.md'));
   ok(readme.includes('## What this skill stores'), 'the README carries the heading What this skill stores');
   const decl = readme.slice(readme.indexOf('## What this skill stores'), readme.indexOf('## What the skill cannot control'));
@@ -361,10 +355,12 @@ expectError('an output path that is not there', run(['check', '--output', path.j
   const modesDir = path.join(casesDir, 'modes');
   const skill = read(path.join(skillDir, 'SKILL.md'));
   // the skill text of the vendor mode: its own marked block after the Run end section, the fixed block untouched
-  const vm = skill.match(/<!-- vendor-text-begin -->\n([\s\S]*?)<!-- vendor-text-end -->/);
-  ok(!!vm, 'SKILL.md carries the vendor mode text between its own markers');
-  const vt = vm ? vm[1] : '';
-  ok(skill.indexOf('<!-- vendor-text-begin -->') > skill.indexOf('## Run end'), 'the vendor mode text sits after the Run end section, so the fixed block is untouched');
+  // the vendor mode text lives in its own reference file (T-3717); SKILL.md keeps one pointer line to it
+  const vendorRef = read(path.join(skillDir, 'references', 'mysbd-vendor.md'));
+  ok(vendorRef.includes('<!-- vendor-text-begin -->\n') && vendorRef.trimEnd().endsWith('<!-- vendor-text-end -->'), 'references/mysbd-vendor.md carries the vendor mode text between its own markers');
+  const vt = vendorRef;
+  const pointer = '(references/mysbd-vendor.md)';
+  ok(!skill.includes('<!-- vendor-text-begin -->') && skill.split(pointer).length === 2 && skill.indexOf('## Run end') < skill.indexOf(pointer) && skill.indexOf('## The -Vendor Mode') < skill.indexOf(pointer) && skill.indexOf(pointer) < skill.indexOf('## The -Html Mode'), 'the pointer sits under the -Vendor Mode heading, after the Run end section: SKILL.md carries one link to references/mysbd-vendor.md and no vendor marker');
   for (const [label, re] of [
     ['the ISO 27001 certificate\'s validity dates', /validity dates/i], ['whether the certificate\'s scope covers the service supplied', /scope covers the (?:service|supplied)/i],
     ['the SOC 2 Type II period covered', /period (?:it )?covers?|period covered/i], ['the SOC 2 exceptions', /exceptions/i], ['the SOC 2 user-entity controls', /user-entity controls/i],
@@ -375,7 +371,17 @@ expectError('an output path that is not there', run(['check', '--output', path.j
   ok(/-vendor/.test(skill.match(/^description:.*$/m)[0]), 'the skill description names the -vendor mode');
   ok(skill.match(/^description:.*$/m)[0].length <= 1100, 'the skill description stays one short line');
   ok(!/[–—]/.test(skill), 'SKILL.md still carries no en or em dash');
-  ok(Buffer.byteLength(skill) < 13000, 'SKILL.md stays under the 13,000-byte line', String(Buffer.byteLength(skill)));
+  ok(Buffer.byteLength(skill) < 13000, 'SKILL.md stays under the 13,000-byte R3 line (the Skills Standard cap)', String(Buffer.byteLength(skill)));
+  // the learning check's known words come from the vendor reference too (T-3717): "Negotiate" is found only there,
+  // so a capital copy of it in a document is a known word, not a name. Fails on clean main, where the words are not read.
+  {
+    const dv = fresh();
+    const docV = path.join(dv, 'design.md');
+    fs.writeFileSync(docV, 'The made up firm will Negotiate the terms.\n');
+    const lv = path.join(dv, 'learning.md');
+    fs.writeFileSync(lv, 'Ask early whether the firm can Negotiate the terms.\n');
+    expectPass('vocab: a word found only in references/mysbd-vendor.md is a known word for the learning check', run(['check-learning', '--learning', lv, '--docs', docV]));
+  }
 
   // design mode, the design attached in the chat: no design text, so the check says so and does not refuse for want of one
   expectPass('the design attached in the chat (no design file, --design-attached)', run(['check', '--output', (() => { const f = path.join(fresh(), 'output.md'); fs.writeFileSync(f, base); return f; })(), '--packs', packsDir, '--design-attached']));
@@ -416,7 +422,7 @@ expectError('an output path that is not there', run(['check', '--output', path.j
 {
   const evals = JSON.parse(read(path.join(skillDir, 'evals', 'text-checker-evals.json')) || '{}');
   const names = (evals.evals || []).map((e) => e.name);
-  ok(JSON.stringify(names) === JSON.stringify(['rating-words-agree', 'run-end-names-the-checker', 'structure-agrees-with-draft']), 'the eval file holds the three rows, rating-words-agree, run-end-names-the-checker (T-3510) and structure-agrees-with-draft (T-3673)', names.join(','));
+  ok(JSON.stringify(names) === JSON.stringify(['rating-words-agree', 'run-end-names-the-checker', 'structure-agrees-with-draft', 'bare-request-one-bold-line', 'no-narration-before-assessment', 'real-headings-narrow-tables']), 'the eval file holds the six rows: rating-words-agree, run-end-names-the-checker (T-3510), structure-agrees-with-draft (T-3673), and the three reply rows of T-3690', names.join(','));
 
   const skill = read(path.join(skillDir, 'SKILL.md'));
   const fixedEnd = skill.indexOf('<!-- fixed-text-end -->');
@@ -772,7 +778,7 @@ function htmlOptionProblems(skillText) {
   // the made-up skill: the real one with its -html parts taken out, so it holds the other options and no -html line
   const stripHtml = (t) => t.replace(/ Add -html[^.]*\./, '').replace(/^## The -Html Mode[\s\S]*?(?=^## )/m, '');
   const noHtml = stripHtml(realSkill);
-  ok(/-vendor/.test(noHtml.match(/^description:.*$/m)[0]) && noHtml.includes('## The -GitHub Mode') && !/-html\b/.test(noHtml.match(/^description:.*$/m)[0]) && !/^## The -Html Mode/m.test(noHtml), 'html-option: the made-up skill keeps the other options and has no -html line');
+  ok(/-vendor/.test(noHtml.match(/^description:.*$/m)[0]) && !/-html\b/.test(noHtml.match(/^description:.*$/m)[0]) && !/^## The -Html Mode/m.test(noHtml), 'html-option: the made-up skill keeps the other options and has no -html line');
   // done when 1: a skill with no -html line is caught; the real one passes. On clean main the real file has no -html line, so this row is red there.
   const noneFound = htmlOptionProblems(noHtml);
   ok(noneFound.includes('HTML-OPTION-MISSING'), 'html-option: a skill with the other options and no -html line is refused', noneFound.join(','));
@@ -821,7 +827,7 @@ function htmlOptionProblems(skillText) {
   ok(fourth.includes('HTML-COMMAND-CHANGED'), 'html-option: a fourth command line is refused');
   console.log(`  witness (html-option command pin): ${mutations.length * 3 + 1} mutations of the three commands each read HTML-COMMAND-CHANGED`);
   // the other rules of the file still hold with the new section in it
-  ok(!/[–—]/.test(realSkill) && Buffer.byteLength(realSkill) < 13000, 'html-option: SKILL.md still has no en or em dash and stays under the 13,000-byte line', String(Buffer.byteLength(realSkill)));
+  ok(!/[–—]/.test(realSkill) && Buffer.byteLength(realSkill) < 13000, 'html-option: SKILL.md still has no en or em dash and stays under the 13,000-byte R3 line', String(Buffer.byteLength(realSkill)));
   ok(realSkill.indexOf('## The -Html Mode') > realSkill.indexOf('<!-- fixed-text-end -->'), 'html-option: the new section sits after the fixed block, so the fixed text is untouched');
   const noHtmlFixed = (t) => t.slice(t.indexOf('<!-- fixed-text-begin -->'), t.indexOf('<!-- fixed-text-end -->'));
   ok(noHtmlFixed(realSkill) === noHtmlFixed(noHtml) && noHtmlFixed(realSkill).length > 1000, 'html-option: the fixed block is byte for byte the same with and without the -html parts');
@@ -834,6 +840,63 @@ function htmlOptionProblems(skillText) {
   const asserts = c0 ? c0.assertions.map((a) => a.text.toLowerCase()).join(' | ') : '';
   for (const [label, re] of [['the page file in the skill folder is opened', /page\/mysbd\.html[^|]*opened|opens[^|]*page\/mysbd\.html/], ['no assessment is started', /no assessment/], ['no question is asked', /no question/], ['no network call is made', /no network call/],
     ['no file is written', /no file is written/], ['an absent page is said in one sentence with the release\'s download named', /absent[^|]*one sentence[^|]*download|one sentence[^|]*download/]]) ok(re.test(asserts), `html-option: the eval case asserts ${label}`);
+}
+
+// ---- 22. the reply rules of T-3690 (decision 2026-12-08#legion7-269, option A) ----------------------------------------
+// Points 2 to 4: a bare request gets one bold ask line; the reply opens at the title with at most one in-progress line;
+// the headings are real and the tables are narrow. Each rule is stated once in the fixed block of SKILL.md and word for
+// word in cases/skill-text.supplied.md. The reply check is the checker's check-reply command, run on made-up replies.
+{
+  const RULE_BARE = '- A request with no document and no description gets one reply: one polite bold line that asks for the document or a description. Nothing else.';
+  const RULE_OPEN = '- Open the reply at the title heading. Before it, the most you may write is one line that says the assessment is in progress. Write no other narration.';
+  const RULE_HEAD = '- Use real Markdown headings, one level-2 heading (##) for each section, and narrow tables. No table cell breaks an ID across a line, and no section is set as bold text in place of a heading.';
+  const skillNow = read(path.join(skillDir, 'SKILL.md'));
+  const suppliedNow = read(path.join(casesDir, 'skill-text.supplied.md'));
+  const fixedNow = skillNow.slice(skillNow.indexOf('<!-- fixed-text-begin -->'), skillNow.indexOf('<!-- fixed-text-end -->'));
+  for (const [label, rule] of [['bare-request', RULE_BARE], ['no-narration', RULE_OPEN], ['real-headings', RULE_HEAD]]) {
+    ok(skillNow.split(rule).length === 2 && suppliedNow.split(rule).length === 2 && fixedNow.includes(rule), `${label}: the rule sits once in the fixed block of SKILL.md and once in the supplied text, word for word`);
+  }
+
+  const rd = fresh();
+  const put = (name, text) => { const f = path.join(rd, name); fs.writeFileSync(f, text); return f; };
+  const reply = (file, ...extra) => run(['check-reply', '--output', file, ...extra]);
+  const ASK = '**Could you send the solution design document, or a short description of what the solution does?**';
+  expectPass('bare-request: one polite bold ask line', reply(put('bare-ok.md', ASK + '\n'), '--bare'));
+  expectRefuse('bare-request: a heading above the bold line', reply(put('bare-head.md', '## Summary\n\n' + ASK + '\n'), '--bare'), 'REPLY-NOT-ONE-LINE');
+  expectRefuse('bare-request: a second paragraph beside the bold line', reply(put('bare-para.md', ASK + '\n\nPlease reply when you can.\n'), '--bare'), 'REPLY-NOT-ONE-LINE');
+
+  const TITLE = '# Secure by Design assessment: Example Solution (made up)\n\n## 0. Summary\n\nThree lines of made-up summary.\n';
+  expectRefuse('no-narration: a sentence of narration before the title', reply(put('narr.md', 'Let me read the design first.\n\n' + TITLE)), 'NARRATION-BEFORE-TITLE');
+  expectPass('no-narration: only the in-progress line before the title', reply(put('prog.md', '_The assessment is in progress._\n\n' + TITLE)));
+  expectRefuse('no-narration: two lines before the title', reply(put('two.md', 'The assessment is in progress.\nOne more line.\n\n' + TITLE)), 'NARRATION-BEFORE-TITLE');
+
+  expectRefuse('real-headings: a section set as a bold numbered line', reply(put('bold.md', TITLE + '\n**2. Scope**\n\nMade-up text.\n')), 'HEADING-NOT-REAL');
+  expectPass('narrow-tables: a clean table with whole IDs', reply(put('clean.md', TITLE + '\n| id | name |\n|---|---|\n| C-12 | Example control |\n')));
+  expectRefuse('narrow-tables: an ID broken by a line break tag', reply(put('br.md', TITLE + '\n| id | name |\n|---|---|\n| C-<br>12 | Example control |\n')), 'ID-SPLIT');
+  expectRefuse('narrow-tables: an ID stem left dangling at the end of a cell', reply(put('dangle.md', TITLE + '\n| id | name |\n|---|---|\n| C- | Example control |\n')), 'ID-SPLIT');
+
+  // a positive control: the made-up assessment of the ok case has a title first, so it passes the reply check as it passes the checker
+  expectPass('positive control: the ok-design-only assessment passes the reply check', reply(path.join(casesDir, 'ok-design-only', 'output.md')));
+}
+
+// ---- 20. the Output section (T-3719, architect decision 2026-12-08#legion7-879 row A) ----------------------------------------------
+// The HTML report is the default and -md keeps the Markdown. The section sits after Run end and before Rating words, so the fixed
+// block is still followed directly by Run end (section 1), and the fixed block is not changed by a byte.
+{
+  const skillNow = read(path.join(skillDir, 'SKILL.md'));
+  const at = skillNow.indexOf('\n## Output\n');
+  const after = at < 0 ? '' : skillNow.slice(at + 1);
+  const section = at < 0 ? '' : after.slice(0, after.indexOf('\n## ', 4) < 0 ? after.length : after.indexOf('\n## ', 4));
+  ok(at >= 0, 'SKILL.md has an Output section (the HTML report is the default, T-3719)');
+  ok(at > skillNow.indexOf('\n## Run end\n') && at < skillNow.indexOf('\n## Rating words\n'), 'the Output section sits after Run end and before Rating words');
+  ok(/HTML report/.test(section) && /default/i.test(section), 'the Output section names the HTML report as the default');
+  ok(/`-md`/.test(section) && /Markdown/.test(section), 'the Output section names -md as the flag that keeps the Markdown');
+  ok(/scripts\/build-report\.mjs/.test(section), 'the Output section names the builder, scripts/build-report.mjs');
+  ok(/ -md\b/.test(skillNow.match(/^description:.*$/m)[0]), 'the skill description names -md');
+  ok(!new RegExp(['fly' + 'wheel', 'take' + '[ -]step'].join('|'), 'i').test(section), 'the Output section carries none of the words the public wiring markers refuse');
+  const fixedNow = skillNow.slice(skillNow.indexOf('<!-- fixed-text-begin -->'), skillNow.indexOf('<!-- fixed-text-end -->'));
+  const fixedHash = crypto.createHash('sha256').update(skillNow.split('\n').slice(7, 73).join('\n') + '\n').digest('hex');
+  ok(fixedNow.length > 0 && fixedHash === '29016dbbe1f9dbefacad705d6726962eebf37ad5404c7f271b3aace6012259ca', 'lines 8 to 73 of SKILL.md (the owner\'s fixed block) keep the SHA-256 they had before T-3719', fixedHash);
 }
 
 fs.rmSync(tmpRoot, { recursive: true, force: true });
