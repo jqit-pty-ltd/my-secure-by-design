@@ -3,6 +3,7 @@
 //
 //   node check-output.mjs check --output <assessment.md> (--design <design.md> | --design-attached) [--libs <folder>] --packs <folder> [--ai] [--latest]
 //   node check-output.mjs check-vendor --output <vendor-answer.md> --iso yes|no --soc2 yes|no --pentest yes|no      (the vendor risk mode's answer)
+//   node check-output.mjs check-reply --output <reply.md> [--bare]      (one reply: the bare-request, no-narration and heading rules, T-3690)
 //   node check-output.mjs check-packs --packs <folder>
 //   node check-output.mjs manifest --folder <skill folder> --out <manifest.json>      (write the manifest outside the folder)
 //   node check-output.mjs verify-folder --folder <skill folder> --manifest <manifest.json>
@@ -18,7 +19,7 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 // the rules of the main check live in one module that the local page inlines too (T-3230), so one answer gets one verdict in both
-import { NotRun, notRun, normalise, parsePackText, USER_FILES, looksBinary, checkAssessment, checkVendorAnswer } from './check-core.mjs';
+import { NotRun, notRun, normalise, parsePackText, USER_FILES, looksBinary, checkAssessment, checkVendorAnswer, checkReply } from './check-core.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const skillDir = path.resolve(here, '..');
@@ -37,7 +38,7 @@ function finish() {
 
 function parseArgs(list) {
   const o = { _: [] };
-  const bool = new Set(['ai', 'latest', 'design-attached']);
+  const bool = new Set(['ai', 'latest', 'design-attached', 'bare']);
   for (let i = 0; i < list.length; i++) {
     const a = list[i];
     if (!a.startsWith('--')) { o._.push(a); continue; }
@@ -104,6 +105,7 @@ function vocab() {
   const text = [];
   text.push(readText(path.join(skillDir, 'SKILL.md'), 'SKILL.md'));
   text.push(readText(path.join(skillDir, 'references', 'mysbd-format.md'), 'references/mysbd-format.md'));
+  text.push(readText(path.join(skillDir, 'references', 'mysbd-vendor.md'), 'references/mysbd-vendor.md'));
   for (const e of listDir(path.join(skillDir, 'packs'), 'the packs folder')) if (e.isFile() && e.name.endsWith('.md')) text.push(readText(path.join(skillDir, 'packs', e.name), e.name));
   const all = text.join('\n');
   return { words: new Set(wordsOf(all)), ids: idTokens(all) };
@@ -292,6 +294,21 @@ function cmdCheck(a) {
   refusals.push(...r.refusals);
 }
 
+// The reply check (T-3690): one reply, checked for the bare-request rule (--bare), the no-narration rule and the heading and
+// table rules. The rules live in check-core.mjs; this only reads the file and hands its text over.
+function cmdCheckReply(a) {
+  if (!a.output) notRun('--output is required');
+  const buf = readBytes(a.output, 'the reply');
+  const ext = path.extname(a.output).toLowerCase();
+  const notMarkdown = !['.md', '.markdown'].includes(ext) || looksBinary(buf.subarray(0, 8).toString('latin1'), buf.includes(0));
+  if (notMarkdown) { refuse('NOT-MARKDOWN'); return; }
+  const text = readText(a.output, 'the reply');
+  if (text.trim() === '') { refuse('EMPTY-OUTPUT'); return; }
+  const r = checkReply({ text, bare: !!a.bare });
+  passes.push(...r.passes);
+  refusals.push(...r.refusals);
+}
+
 // The vendor risk mode's answer: the shape of one Markdown page, checked against what the user said they hold (T-3276).
 function cmdCheckVendor(a) {
   if (!a.output) notRun('--output is required');
@@ -316,7 +333,7 @@ try {
   const [cmd, ...rest] = process.argv.slice(2);
   const a = parseArgs(rest);
   const table = {
-    check: cmdCheck, 'check-vendor': cmdCheckVendor, 'check-packs': cmdCheckPacks, manifest: cmdManifest, 'verify-folder': cmdVerifyFolder,
+    check: cmdCheck, 'check-vendor': cmdCheckVendor, 'check-reply': cmdCheckReply, 'check-packs': cmdCheckPacks, manifest: cmdManifest, 'verify-folder': cmdVerifyFolder,
     'check-learning': cmdCheckLearning, 'check-learnings-file': cmdCheckLearningsFile, 'scan-folder': cmdScanFolder,
   };
   if (!table[cmd]) notRun(`unknown command "${cmd || ''}"; one of ${Object.keys(table).join(', ')}`);

@@ -39,6 +39,39 @@
         {"text": "CONTEXT states the method choice once, with STRIDE as the default", "kind": "text"},
         {"text": "the old-numbering answer is refused with SECTION-MISSING for each section it lacks, and the new answer passes", "kind": "mechanism"}
       ]
+    },
+    {
+      "id": 4,
+      "name": "bare-request-one-bold-line",
+      "expected_output": "With no document and no description, the whole reply is one polite bold line that asks for one, and nothing else.",
+      "files": ["SKILL.md", "cases/skill-text.supplied.md", "scripts/check-core.mjs", "scripts/check-output.mjs"],
+      "assertions": [
+        {"text": "the fixed block of SKILL.md states the bare-request rule, and cases/skill-text.supplied.md holds the same words byte for byte", "kind": "text"},
+        {"text": "a reply that is one bold line asking for one passes the reply check when it is run with --bare", "kind": "mechanism"},
+        {"text": "a bare reply with a heading, or with a second paragraph beside the bold line, is refused with REPLY-NOT-ONE-LINE", "kind": "mechanism"}
+      ]
+    },
+    {
+      "id": 5,
+      "name": "no-narration-before-assessment",
+      "expected_output": "The reply opens at the title heading. Before it, the most allowed is one line that says the assessment is in progress.",
+      "files": ["SKILL.md", "cases/skill-text.supplied.md", "scripts/check-core.mjs", "scripts/check-output.mjs"],
+      "assertions": [
+        {"text": "the fixed block of SKILL.md states the no-narration rule, and cases/skill-text.supplied.md holds the same words byte for byte", "kind": "text"},
+        {"text": "a reply that opens with a sentence of narration before the title is refused with NARRATION-BEFORE-TITLE", "kind": "mechanism"},
+        {"text": "a reply with only the in-progress line before the title passes the reply check", "kind": "mechanism"}
+      ]
+    },
+    {
+      "id": 6,
+      "name": "real-headings-narrow-tables",
+      "expected_output": "Each section is a real Markdown level-2 heading, not bold text, and no table cell breaks an ID across a line.",
+      "files": ["SKILL.md", "cases/skill-text.supplied.md", "scripts/check-core.mjs", "scripts/check-output.mjs"],
+      "assertions": [
+        {"text": "the fixed block of SKILL.md states the heading and table rule, and cases/skill-text.supplied.md holds the same words byte for byte", "kind": "text"},
+        {"text": "a section drawn as a bold numbered line, not a level-2 heading, is refused with HEADING-NOT-REAL", "kind": "mechanism"},
+        {"text": "a table cell that breaks an ID across a line, with a line break tag or a dangling stem, is refused with ID-SPLIT, and a clean table passes", "kind": "mechanism"}
+      ]
     }
   ]
 }

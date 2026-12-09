@@ -491,3 +491,41 @@ export function checkVendorAnswer({ output, held }) {
   return done();
 }
 
+// ---- the reply rules (T-3690, decision 2026-12-08#legion7-269, option A) -------------------------------------------------
+// Points 2 to 4 of one reply. A bare request (no document and no description) gets one polite bold line that asks for one.
+// Any other reply opens at its title heading, with at most one line before it and that line says the assessment is in
+// progress; its sections are real level-2 headings, not bold numbered lines; and no table cell breaks an ID across a line
+// (a line break tag inside a cell, or an ID stem left hanging at the end of a cell). Output: { passes, refusals }, the lines
+// "OK <CODE>" and "REFUSED <CODE> ...". Built red first in the selftest; the text is made up in every fixture.
+export function checkReply({ text, bare }) {
+  const passes = [];
+  const refusals = [];
+  const refuse = (code, detail = '') => { refusals.push(`REFUSED ${code}${detail ? ' ' + detail : ''}`); };
+  const lines = text.split('\n');
+  // a line that is only an HTML comment renders as nothing, so it is a marker and not narration
+  const filled = lines.map((l, i) => ({ l, row: i + 1 })).filter((x) => x.l.trim() !== '' && !/^\s*<!--.*-->\s*$/.test(x.l));
+  if (bare) {
+    const one = filled.length === 1 ? filled[0].l.trim() : '';
+    if (/^\*\*[^*]+\*\*$/.test(one) && /[?]|please/i.test(one)) passes.push('OK BARE-ONE-LINE');
+    else refuse('REPLY-NOT-ONE-LINE', `lines=${filled.length}`);
+    return { passes, refusals };
+  }
+  const titleAt = filled.findIndex((x) => /^# \S/.test(x.l));
+  if (titleAt < 0) refuse('TITLE-MISSING');
+  else {
+    const before = filled.slice(0, titleAt);
+    if (before.length === 0 || (before.length === 1 && /in progress/i.test(before[0].l))) passes.push('OK NO-NARRATION');
+    else refuse('NARRATION-BEFORE-TITLE', `lines=${before.length}`);
+  }
+  for (const x of filled) if (/^\s*\*\*\d+[.)]\s[^*]*\*\*\s*$/.test(x.l)) refuse('HEADING-NOT-REAL', `row=${x.row}`);
+  for (const x of filled) {
+    if (!/^\s*\|/.test(x.l)) continue;
+    for (const cell of x.l.split('|').slice(1, -1)) {
+      const c = cell.trim();
+      if (/<br\s*\/?>/i.test(c) || /\b[A-Z]{1,6}-$/.test(c)) { refuse('ID-SPLIT', `row=${x.row}`); break; }
+    }
+  }
+  if (refusals.length === 0) passes.push('OK REPLY-LAYOUT');
+  return { passes, refusals };
+}
+
