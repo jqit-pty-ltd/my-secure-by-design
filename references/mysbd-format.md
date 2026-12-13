@@ -26,4 +26,8 @@ The title comes first, as a level-1 heading: "Secure by Design assessment: <solu
    Source is a deviation or threat ID, or the label inherited or inherent.
 11. Assurance: the sign-off (who approved, the approval date, when the next review is due); what triggers an earlier review (a design change, a new environment, a new supplier); the earlier endorsed versions with their dates.
 12. References: one line for each library (the user's document, or the industry standard by name and edition), the evidence cited, related documents, and the line that this is a draft for a person to review and not a certification.
+
+Two lines are read by the PowerPoint cover and its marking, so write them in these forms. In section 1, the status and the date share one line: "Status: <status>. Date: <yyyy-mm-dd>." In section 3, the first bullet states the classification: "Classification of the solution and of its data: <level>, as stated in the inputs."
+
+A threat row ID (in sections 6 and 7) is a letter prefix of up to three letters, an optional hyphen and digits, for example R-01, T2 or AT-03. No ID repeats across the threat tables. The checker refuses an ID that does not have that shape, such as "undefined", and a repeated ID.
 <!-- fixed-text-end -->

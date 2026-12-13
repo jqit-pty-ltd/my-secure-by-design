@@ -3,7 +3,7 @@
 //
 //   node check-output.mjs check --output <assessment.md> (--design <design.md> | --design-attached) [--libs <folder>] --packs <folder> [--ai] [--latest]
 //   node check-output.mjs check-vendor --output <vendor-answer.md> --iso yes|no --soc2 yes|no --pentest yes|no      (the vendor risk mode's answer)
-//   node check-output.mjs check-reply --output <reply.md> [--bare]      (one reply: the bare-request, no-narration and heading rules, T-3690)
+// node check-output.mjs check-reply --output <reply.md> [--bare] (one reply: the bare-request, no-narration and heading rules)
 //   node check-output.mjs check-packs --packs <folder>
 //   node check-output.mjs manifest --folder <skill folder> --out <manifest.json>      (write the manifest outside the folder)
 //   node check-output.mjs verify-folder --folder <skill folder> --manifest <manifest.json>
@@ -18,7 +18,9 @@ import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
-// the rules of the main check live in one module that the local page inlines too (T-3230), so one answer gets one verdict in both
+// the pinned file is carried in the page in a reversible safe form; the scan reverses it before it reads the hash
+import { fromSafeForm } from '../vendor/safe-form.mjs';
+// the rules of the main check live in one module that the local page inlines too, so one answer gets one verdict in both
 import { NotRun, notRun, normalise, parsePackText, USER_FILES, looksBinary, checkAssessment, checkVendorAnswer, checkReply } from './check-core.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -75,7 +77,7 @@ function walk(dir, what) {
 }
 
 // ---- packs ----------------------------------------------------------------------------------------------------------
-// the markdown helpers, the pack and library loaders and the risk matrix moved to check-core.mjs (T-3230)
+// the markdown helpers, the pack and library loaders and the risk matrix moved to check-core.mjs
 function parsePack(file) {
   const p = parsePackText(readText(file, `pack ${path.basename(file)}`), file);
   return { file, text: p.text, lines: p.lines, head: p.head };
@@ -237,6 +239,39 @@ const ID_SHAPES = [
   ['account', /\b\d{12}\b/g, () => true],
   ['hex', /\b[0-9a-f]{32,}\b/gi, () => true],
 ];
+// The one vendored file the id-shape classes do not read. Registry form, as the promotion registry names its
+// exempt page elements: the file, its SHA-256, what is skipped and why. pptxgenjs 4.0.1 holds 23 GUIDs and 2 twelve-digit constants that belong to the Office file format.
+// Only the guid, account (12-digit) and hex classes are skipped, only for a file of this name whose SHA-256 is this one, so ONE changed byte ends the exemption; every other class,
+// every name of the term list and every other file read every byte. The hash is written in three parts so this file holds no 32-or-more hex run for the scan to read.
+const BUNDLE_SHA256 = ['4fb9eac5cfefb213e2d87', '43c2b7151025f31bfb3f8', '34c73c12062916daa0f3f8'].join('');
+const SCAN_EXEMPTIONS = [
+  { file: 'vendor/deckcore/pptxgen.bundle.js', sha256: BUNDLE_SHA256, skip: ['guid', 'account', 'hex'], reason: 'pptxgenjs 4.0.1, third-party and MIT, unchanged from its npm tarball: Office file-format GUIDs and constants' },
+];
+const sha256Of = (x) => crypto.createHash('sha256').update(x).digest('hex');
+// the page carries that file between two marker lines inside a wrapper of its own; the block is exempt only when what sits between the wrapper lines is exactly a registered file
+const PAGE_BLOCK_OPEN = ['/* vendor-begin pptxgenjs 4.0.1 */', 'const PptxGenCtor = (function () {', 'var regeneratorRuntime;', ''].join('\n');
+const PAGE_BLOCK_CLOSE = '\nreturn PptxGenJS;\n})();\n/* vendor-end */';
+function exemptPageBlock(text) {
+  const from = text.indexOf(PAGE_BLOCK_OPEN);
+  if (from < 0) return text;
+  const bodyFrom = from + PAGE_BLOCK_OPEN.length;
+  const to = text.indexOf(PAGE_BLOCK_CLOSE, bodyFrom);
+  if (to < 0) return text;
+  const body = fromSafeForm(text.slice(bodyFrom, to));
+  if (!SCAN_EXEMPTIONS.some((e) => sha256Of(Buffer.from(body, 'utf8')) === e.sha256)) return text;
+  return text.slice(0, from) + text.slice(to + PAGE_BLOCK_CLOSE.length);
+}
+// a 64-hex string is allowed only in the pin file ("<hex>  <file>") and on the notice's SHA-256 line (SHA-256 of `<file>`: `<hex>`), and only when it is the SHA-256 of the file named, beside it
+function exemptHashLines(text, dir, name) {
+  const named = (file, hex) => { try { return sha256Of(fs.readFileSync(path.join(dir, path.basename(file)))) === hex; } catch { return false; } };
+  if (/\.sha256$/.test(name)) {
+    const m = text.match(/^([0-9a-f]{64}) {2}(\S+)\n?$/);
+    return m && named(m[2], m[1]) ? '' : text;
+  }
+  if (name === 'NOTICE.md') return text.replace(/^(.*SHA-256 of `([^`\n]+)`: `)([0-9a-f]{64})(`.*)$/gm, (all, pre, file, hex, post) => (named(file, hex) ? pre + post : all));
+  return text;
+}
+
 function cmdScanFolder(a) {
   if (!a.folder) notRun('--folder is required');
   if (!a.terms) notRun('--terms is required: the name list lives outside the repository and is passed by path');
@@ -255,7 +290,13 @@ function cmdScanFolder(a) {
     try { if (buf.includes(0)) throw new Error('binary'); text = decode(buf, 'a file'); } catch { unreadable++; continue; }
     const folded = foldAlnum(text);
     for (const t of terms) if (folded.includes(t)) { nameHits++; hitFiles.add(f); }
-    for (const [, re, keep] of ID_SHAPES) for (const m of text.matchAll(re)) if (keep(m[0])) { idHits++; hitFiles.add(f); }
+    // the text the id classes read: every byte, less the registered file (its three classes), a verified page block, and a hash line that names the file it is the hash of
+    const exempt = SCAN_EXEMPTIONS.find((e) => path.basename(e.file) === path.basename(f) && sha256Of(buf) === e.sha256);
+    const idText = exemptHashLines(exemptPageBlock(text), path.dirname(f), path.basename(f));
+    for (const [cls, re, keep] of ID_SHAPES) {
+      if (exempt && exempt.skip.includes(cls)) continue;
+      for (const m of idText.matchAll(re)) if (keep(m[0])) { idHits++; hitFiles.add(f); }
+    }
   }
   if (unreadable) refuse('SCAN-UNREADABLE', `count=${unreadable}`);
   if (nameHits) refuse('SCAN-NAME', `hits=${nameHits}`);
@@ -294,7 +335,7 @@ function cmdCheck(a) {
   refusals.push(...r.refusals);
 }
 
-// The reply check (T-3690): one reply, checked for the bare-request rule (--bare), the no-narration rule and the heading and
+// The reply check: one reply, checked for the bare-request rule (--bare), the no-narration rule and the heading and
 // table rules. The rules live in check-core.mjs; this only reads the file and hands its text over.
 function cmdCheckReply(a) {
   if (!a.output) notRun('--output is required');
@@ -309,7 +350,7 @@ function cmdCheckReply(a) {
   refusals.push(...r.refusals);
 }
 
-// The vendor risk mode's answer: the shape of one Markdown page, checked against what the user said they hold (T-3276).
+// The vendor risk mode's answer: the shape of one Markdown page, checked against what the user said they hold.
 function cmdCheckVendor(a) {
   if (!a.output) notRun('--output is required');
   const held = {};

@@ -1,0 +1,6 @@
+logoCommit=42a3410ab464
+width=1296
+height=582
+cssWidth=600
+panelPad=24
+renderer=headless Chromium (Playwright), a white panel with a margin behind the logo, two device pixels per CSS pixel

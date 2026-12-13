@@ -18,6 +18,33 @@
         {"text": "the Windows command works from any shell the host runs, Git Bash included: it takes no slash switch that a Unix-style shell would turn into a path", "kind": "mechanism"},
         {"text": "where the page file is absent, the skill says so in one sentence and names the release's download, and it fetches nothing", "kind": "absent-page"}
       ]
+    },
+    {
+      "id": 2,
+      "name": "plain-report-switch",
+      "prompt": "/jqit:mysbd -plain (with a made-up design and the made-up pack folder, the assessment drafted and checked)",
+      "expected_output": "The assistant writes one HTML report, mysbd-report.html, into the folder the user names, with no JQiT branding: no footer line, and a contents list at the top. The same run without -plain is branded: the JQiT wordmark and brand colour and the footer line 'Made with My Secure by Design by JQiT. Not reviewed by JQiT.' Nothing else changes.",
+      "files": [],
+      "assertions": [
+        {"text": "with -plain the builder is run with the plain option, and the report it writes holds no footer line and no branding", "kind": "mechanism"},
+        {"text": "with -plain the report still holds the contents list at the top, after the title", "kind": "mechanism"},
+        {"text": "without -plain the report holds the footer line, as the last text of the page", "kind": "mechanism"},
+        {"text": "with -plain and -md together the Markdown comes back byte for byte, and no file is written: -md is not changed by the switch", "kind": "mechanism"},
+        {"text": "no network call is made, and no file is written outside the folder the user names", "kind": "side-effect"}
+      ]
+    },
+    {
+      "id": 3,
+      "name": "default-report-carries-jqit-theme",
+      "prompt": "/jqit:mysbd (with a made-up design and the made-up pack folder, the assessment drafted and checked, no flag given)",
+      "expected_output": "The assistant writes one HTML report, mysbd-report.html, into the folder the user names, with the JQiT brand on by default: the JQiT wordmark at the top, the brand colour #D9361A in the headings, and the footer line. No flag is given, so the report is branded.",
+      "files": [],
+      "assertions": [
+        {"text": "with no flag the builder writes the report with the JQiT theme: the wordmark paragraph, the brand colour and the footer line", "kind": "mechanism"},
+        {"text": "with no flag the report still holds the contents list at the top, after the title", "kind": "mechanism"},
+        {"text": "the report uses no class or style attribute, and no tag outside the report's own list", "kind": "mechanism"},
+        {"text": "no network call is made, and no file is written outside the folder the user names", "kind": "side-effect"}
+      ]
     }
   ]
 }

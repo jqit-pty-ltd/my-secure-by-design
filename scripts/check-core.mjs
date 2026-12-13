@@ -19,8 +19,12 @@ export function splitRow(line) {
 export function tablesIn(lines) {
   const tables = [];
   let cur = null;
+  let inFence = false;
   for (const l of lines) {
-    if (/^\s*\|/.test(l)) { (cur ||= []).push(l); } else if (cur) { tables.push(cur); cur = null; }
+    // a fenced block is a picture, never a table: a line inside it is not a row, pipe or not; the fence line itself ends a table
+    if (/^\s*```/.test(l)) inFence = !inFence;
+    if (inFence || !/^\s*\|/.test(l)) { if (cur) { tables.push(cur); cur = null; } continue; }
+    (cur ||= []).push(l);
   }
   if (cur) tables.push(cur);
   return tables.map((t) => {
@@ -106,7 +110,7 @@ export function riskMatrix(pack) {
 export function stripSectionNumber(text) { return text.replace(/^\d+\s*[.)]\s*/, ''); }
 
 // ---- the main check -------------------------------------------------------------------------------------------------
-// The thirteen sections of the assessment (structure v0.7, T-3673), in order: [name, heading rule, section number]. Section 7, the AI
+// The thirteen sections of the assessment (structure v0.7), in order: [name, heading rule, section number]. Section 7, the AI
 // threat model, is the one that is only required with -AI. A level-2 heading may carry its number in front of its name.
 export const SECTIONS = [
   ['summary', /^summary/i, 0],
@@ -221,7 +225,7 @@ export function checkAssessment({ designText, packFiles, libTexts, output, ai, l
       if (!low.includes(src[k].file.toLowerCase())) refuse('REF-NOT-NAMED', `library=${k}`);
     } else {
       const h = src[k].pack.head;
-      // the one form of a fallback line is the pack's Name, Edition and Date, in that order, separated by commas (T-3636); a refusal says so
+      // the one form of a fallback line is the pack's Name, Edition and Date, in that order, separated by commas; a refusal says so
       const must = `library=${k} must carry: ${h.name}, ${h.edition}, ${h.date}`;
       if (!low.includes(h.name.toLowerCase()) || !low.includes(h.edition.toLowerCase())) refuse('REF-NOT-NAMED', must);
       if (!l.includes(h.date)) refuse('REF-DATE-MISSING', must);
@@ -277,6 +281,7 @@ export function checkAssessment({ designText, packFiles, libTexts, output, ai, l
   };
   const usedControls = new Set();
   const rowIds = new Set();
+  const threatRowIds = new Set();
   let aiCited = 0;
   const checkThreats = (tBody, cols, label) => {
     if (!tBody) return;
@@ -286,6 +291,11 @@ export function checkAssessment({ designText, packFiles, libTexts, output, ai, l
     tTable.rows.forEach((r, n) => {
       const row = n + 1;
       if (r.length !== cols.length) { refuse('THREAT-COLUMNS', `row=${row}`); return; }
+      // a threat row ID is a letter prefix, an optional hyphen and digits (R-01, T2, AT-03); no ID repeats across the threat tables
+      const ownId = r[0].trim();
+      if (!/^[A-Za-z]{1,3}-?\d+$/.test(ownId)) refuse('THREAT-ID-SHAPE', `row=${row}`);
+      else if (threatRowIds.has(ownId)) refuse('THREAT-ID-REPEAT', `row=${row}`);
+      threatRowIds.add(ownId);
       rowIds.add(firstToken(r[0]));
       const tid = firstToken(r[2]);
       if (!threatIds.has(tid)) refuse('THREAT-UNKNOWN', `row=${row}`); else if (aiIds.has(tid)) aiCited++;
@@ -396,7 +406,7 @@ export function checkAssessment({ designText, packFiles, libTexts, output, ai, l
   return done();
 }
 
-// ---- the vendor answer (T-3276) ---------------------------------------------------------------------------------------
+// ---- the vendor answer ---------------------------------------------------------------------------------------
 // The vendor risk mode's answer is a short Markdown page: a title, a vendor section, one section for each of three reports and a
 // verdict section. The check reads the shape only: it never judges whether a verdict is right. It fails closed.
 export const VENDOR_REPORTS = [
@@ -491,7 +501,7 @@ export function checkVendorAnswer({ output, held }) {
   return done();
 }
 
-// ---- the reply rules (T-3690, decision 2026-12-08#legion7-269, option A) -------------------------------------------------
+// ---- the reply rules -------------------------------------------------
 // Points 2 to 4 of one reply. A bare request (no document and no description) gets one polite bold line that asks for one.
 // Any other reply opens at its title heading, with at most one line before it and that line says the assessment is in
 // progress; its sections are real level-2 headings, not bold numbered lines; and no table cell breaks an ID across a line

@@ -24,4 +24,4 @@ A learning is a rule about method, never a fact about a design. It is written in
 
 ## Before You Open a Pull Request
 
-Run `node scripts/check-output.selftest.mjs > <log> 2>&1`, read the last line and put it in the pull request. A change to the -github mode also runs `scripts/scan.selftest.ps1`, `scripts/check-register-sync.selftest.ps1` and `scripts/mysbd-move.selftest.ps1` (pwsh 7).
+Run `node scripts/check-output.selftest.mjs > <log> 2>&1`, read the last line and put it in the pull request.

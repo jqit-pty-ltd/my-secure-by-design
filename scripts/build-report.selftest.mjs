@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// build-report.selftest.mjs - the verifier's own cases for the HTML report builder of the mysbd skill (T-3719).
+// build-report.selftest.mjs - the verifier's own cases for the HTML report builder of the mysbd skill.
 //
 //   node build-report.selftest.mjs [--tmp <folder>] > <log> 2>&1
 //
@@ -74,7 +74,8 @@ if (lib && typeof lib.buildReport === 'function') {
     ok(r.code === 0 && r.mode === 'html', 'the default run writes an HTML report (exit 0, mode html)', JSON.stringify({ code: r.code, mode: r.mode, lines: r.lines }));
     ok(JSON.stringify(listing(out)) === JSON.stringify(['mysbd-report.html']), 'the named folder holds the one report file and nothing else', String(listing(out)));
     const html = read(path.join(out, 'mysbd-report.html'));
-    ok(/^<!doctype html>/i.test(html) && /<html lang="en-AU">/.test(html), 'the report is one HTML page in Australian English');
+    // send-back item 2: the html element may also carry the site's light-theme attribute (data-theme="light")
+    ok(/^<!doctype html>/i.test(html) && /<html lang="en-AU"( data-theme="light")?>/.test(html), 'the report is one HTML page in Australian English');
     ok(/<title>Secure by Design assessment: Parcel Locker Notifier<[/]title>/.test(html) && /<h1>Secure by Design assessment: Parcel Locker Notifier<[/]h1>/.test(html), 'the report title is the assessment title');
     const mdTables = (base.match(/^\|[\s|:-]+\|\s*$/gm) || []).length;
     ok(mdTables > 2 && (html.match(/<table>/g) || []).length === mdTables, 'every Markdown table is one HTML table', `${mdTables} md, ${(html.match(/<table>/g) || []).length} html`);
@@ -89,8 +90,10 @@ if (lib && typeof lib.buildReport === 'function') {
     // ---- 2. offline: nothing in the page reaches the network --------------------------------------------------------------------
     ok(!/<script/i.test(html), 'no script element');
     ok(!/<link\b/i.test(html), 'no link element');
-    ok(!/https?:\/\//i.test(html) && !/(?:src|href|action|poster|data|srcset)\s*=/i.test(html), 'no http:// or https:// text and no src or href attribute');
-    ok(!/url\(|@import|<img|<iframe|<object|<embed|<form|<base\b|<audio|<video|<source|\/\/[a-z0-9.-]+\.[a-z]/i.test(html), 'no image, frame, font, form, media, import or protocol-relative address');
+    // send-back item 2: the SVG namespace (xmlns) names no address, and a url(#id) reads a gradient inside this same file; neither reaches the network
+    const net = html.replace(/xmlns="http:\/\/www\.w3\.org\/2000\/svg"/g, '').replace(/url\(#[^)]*\)/g, 'local-ref');
+    ok(!/https?:\/\//i.test(net) && !/(?:src|href|action|poster|data|srcset)\s*=/i.test(net), 'no http:// or https:// text and no src or href attribute');
+    ok(!/url\(|@import|<img|<iframe|<object|<embed|<form|<base\b|<audio|<video|<source|\/\/[a-z0-9.-]+\.[a-z]/i.test(net), 'no image, frame, font, form, media, import or protocol-relative address');
     ok(/<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'">/.test(html), 'the page says to the browser that it may load nothing');
     ok(!/<[^>]+\son[a-z]+\s*=/i.test(html), 'no event handler attribute');
   }
@@ -111,11 +114,14 @@ if (lib && typeof lib.buildReport === 'function') {
     const r = lib.buildReport({ output: f, design: okDesign, packs: packsDir, outDir: out });
     ok(r.code === 0 && r.mode === 'html', 'a made-up assessment holding hostile markup still passes the checker and is built', JSON.stringify(r.lines));
     const html = read(path.join(out, 'mysbd-report.html'));
-    const allowed = new Set(['html', 'head', 'meta', 'title', 'style', 'body', 'main', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'p', 'ul', 'ol', 'li', 'table', 'thead', 'tbody', 'tr', 'th', 'td', 'pre', 'code', 'strong', 'em', 'br', 'hr', 'blockquote']);
-    const tags = [...html.replace(/<style>[\s\S]*?<[/]style>/, '<style></style>').matchAll(/<[/]?([a-zA-Z][a-zA-Z0-9]*)([^>]*)>/g)];
+    // send-back item 2: the site's logo is the report's own brand mark, copied in whole, so its SVG markup is read apart from the assessment's tags
+    const allowed = new Set(['html', 'head', 'meta', 'title', 'style', 'body', 'main', 'header', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'p', 'ul', 'ol', 'li', 'table', 'thead', 'tbody', 'tr', 'th', 'td', 'pre', 'code', 'strong', 'em', 'br', 'hr', 'blockquote', 'div', 'span']);
+    const shell = html.replace(/<svg[\s\S]*?<[/]svg>/, '').replace(/<style>[\s\S]*?<[/]style>/, '<style></style>');
+    const tags = [...shell.matchAll(/<[/]?([a-zA-Z][a-zA-Z0-9]*)([^>]*)>/g)];
     const odd = tags.filter((m) => !allowed.has(m[1].toLowerCase()));
     ok(tags.length > 20 && odd.length === 0, 'every tag in the page is one of the report\'s own tags, none came from the assessment', odd.map((m) => m[0]).join(' '));
-    const attrs = tags.filter((m) => m[2].trim() !== '' && !['html', 'meta'].includes(m[1].toLowerCase()));
+    // the attributes the renderer adds are class="id" on the cells of an ID column and class="id-tok" on an ID token inside a cell (fixed words, never assessment text)
+    const attrs = tags.filter((m) => m[2].trim() !== '' && !['html', 'meta'].includes(m[1].toLowerCase()) && m[0] !== '<header class="jqit-band">' && !/^<(th|td) class="id">$/.test(m[0]) && m[0] !== '<span class="id-tok">');
     ok(attrs.length === 0, 'no tag but html and meta carries an attribute', attrs.map((m) => m[0]).join(' '));
     ok(html.includes('&lt;script src=&quot;https://evil.example/x.js&quot;&gt;&lt;/script&gt;') || html.includes('&lt;script src="https://evil.example/x.js"&gt;&lt;/script&gt;'), 'the hostile script text is shown as text, escaped');
     ok(!/<script|<img|<iframe|<a\s/i.test(html.replace(/<style>[\s\S]*?<[/]style>/, '')), 'no script, image, frame or anchor element exists');
@@ -308,7 +314,82 @@ if (lib && typeof lib.buildReport === 'function') {
   }
 }
 
-// ---- 12. the chat's own Word and PDF route (T-3720) --------------------------------------------------------------------------------------------
+// ---- 13. JQiT branding on by default, a footer line, a contents list, and the -plain switch -----------------------------------
+// The footer line is the branding. A plain report (-plain, or branding false in the builder) carries neither the branding nor the footer
+// line. Every HTML report carries a contents list at the top, after the title, so a reader can see the sections before the body.
+{
+  const FOOTER = 'Made with My Secure by Design by JQiT. Not reviewed by JQiT.';
+  const escHtml = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  const sections = (base.match(/^## .*$/gm) || []).map((l) => l.slice(3).trim());
+  const listOf = (html) => {
+    const at = html.indexOf('<p><strong>Contents</strong></p><ul>');
+    if (at < 0) return null;
+    const end = html.indexOf('</ul>', at);
+    return html.slice(at, end);
+  };
+
+  ok(typeof lib.htmlPage === 'function', 'build-report.mjs exports htmlPage, the one page writer the page of the skill also uses');
+  if (typeof lib.htmlPage === 'function') {
+    const dflt = lib.htmlPage(base);
+    ok(dflt.includes(`<p>${FOOTER}</p>`), 'htmlPage with no option carries the JQiT footer line (branding on by default)');
+    ok(!lib.htmlPage(base, { branding: false }).includes('Made with My Secure by Design'), 'htmlPage with branding false carries no footer line and no branding');
+    ok(dflt.indexOf('<p><strong>Contents</strong></p>') > dflt.indexOf('<h1>') && dflt.indexOf('<p><strong>Contents</strong></p>') < dflt.indexOf('<h2>'), 'the contents list sits at the top, after the title and before the first section');
+  }
+
+  const outBranded = fresh();
+  const rb = lib.buildReport(opts(outBranded));
+  const branded = read(path.join(outBranded, 'mysbd-report.html'));
+  ok(rb.code === 0 && rb.mode === 'html' && branded.includes(`<p>${FOOTER}</p>`), 'a default run writes a branded report with the footer line', JSON.stringify({ code: rb.code }));
+  ok(branded.includes(`<hr>\n<p>${FOOTER}</p>`) || branded.includes(`<p>${FOOTER}</p>`), 'the footer line is the last text of the report');
+  const list = listOf(branded);
+  ok(list !== null && sections.length > 3 && sections.every((s) => list.includes(`<li>${escHtml(s)}</li>`)), 'the contents list names every section heading, in order', list === null ? 'no list' : sections.join(' | '));
+  const order = sections.map((s) => (list || '').indexOf(`<li>${escHtml(s)}</li>`));
+  ok(order.every((p, i) => p >= 0 && (i === 0 || p > order[i - 1])), 'the contents list keeps the order of the sections');
+  ok((branded.match(/<h2>/g) || []).length === sections.length, 'the contents heading is not an h2, so the section count is unchanged');
+
+  const outPlain = fresh();
+  const cp = cli(baseArgs(outPlain, ['-plain']));
+  const plain = read(path.join(outPlain, 'mysbd-report.html'));
+  ok(cp.code === 0 && /^report:.*mysbd-report\.html$/m.test(cp.out) && listing(outPlain).length === 1, 'the -plain switch on the command line writes the one report (exit 0)', cp.out + cp.err);
+  ok(plain.length > 0 && !plain.includes('Made with My Secure by Design') && !plain.includes('Not reviewed by JQiT'), 'a plain report carries neither the branding nor the footer line');
+  ok(listOf(plain) !== null && sections.every((s) => (listOf(plain) || '').includes(`<li>${escHtml(s)}</li>`)), 'a plain report still has the contents list at the top');
+  const outLib = fresh();
+  const rp = lib.buildReport({ ...opts(outLib), plain: true });
+  ok(rp.code === 0 && read(path.join(outLib, 'mysbd-report.html')) === plain, 'the builder with plain true writes the same bytes as the -plain switch');
+  ok(read(path.join(outLib, 'mysbd-report.html')) !== branded, 'a plain report differs from a branded one');
+  const outMd = fresh();
+  const cm = cli(baseArgs(outMd, ['-plain', '-md']));
+  ok(cm.code === 0 && cm.out === base.replace(/\r\n/g, '\n') && listing(outMd).length === 0, '-plain with -md changes nothing: the Markdown comes back byte for byte and no file is written');
+  const outAgain = fresh();
+  lib.buildReport(opts(outAgain));
+  ok(read(path.join(outAgain, 'mysbd-report.html')) === branded, 'a second default run writes the same branded bytes');
+}
+
+// ---- 13b. owner UAT of 0.3: the JQiT brand is a theme, not only a footer line. Red first: the report with no flag carries
+// the JQiT theme (the brand's colour, a wordmark in the header) and the footer; -plain and branding false carry none of it.
+{
+  // send-back item 2: the wordmark is now the site's master-brand band, and the brand colour is the site's violet token
+  const THEME_MARK = '<header class="jqit-band">';
+  const BRAND_COLOUR = '--jqit-violet-500:#7C3AED';
+  const FOOTER = 'Made with My Secure by Design by JQiT. Not reviewed by JQiT.';
+  if (typeof lib.htmlPage === 'function') {
+    const themed = lib.htmlPage(base);
+    ok(themed.includes(THEME_MARK), 'htmlPage with no option carries the JQiT theme (a branded header)');
+    ok(themed.includes(BRAND_COLOUR), 'the JQiT theme uses the site violet token, the brand colour of section 5.6 (#7C3AED, send-back item 2)');
+    ok(!lib.htmlPage(base, { branding: false }).includes(THEME_MARK) && !lib.htmlPage(base, { branding: false }).includes(BRAND_COLOUR), 'htmlPage with branding false carries no JQiT theme');
+    ok(lib.htmlPage(base).includes(`<p>${FOOTER}</p>`), 'the JQiT theme sits with the footer line, both on by default');
+  }
+  const outTheme = fresh();
+  const rt = lib.buildReport(opts(outTheme));
+  const themedFile = read(path.join(outTheme, 'mysbd-report.html'));
+  ok(rt.code === 0 && themedFile.includes(THEME_MARK) && themedFile.includes(BRAND_COLOUR), 'a report built by build-report.mjs with NO flag carries the JQiT theme', JSON.stringify({ code: rt.code }));
+  const outPlainTheme = fresh();
+  const cpt = cli(baseArgs(outPlainTheme, ['-plain']));
+  const plainFile = read(path.join(outPlainTheme, 'mysbd-report.html'));
+  ok(cpt.code === 0 && !plainFile.includes(THEME_MARK) && !plainFile.includes(BRAND_COLOUR) && !plainFile.includes(FOOTER), 'build-report.mjs -plain carries no JQiT theme and no footer');
+}
+
+// ---- 12. the chat's own Word and PDF route --------------------------------------------------------------------------------------------
 // The skill makes no .docx and no .pdf itself. The chat makes them from the format sheet, and where it cannot it replies in Markdown.
 {
   const skillText = read(path.join(skillDir, 'SKILL.md'));
@@ -348,6 +429,33 @@ if (lib && typeof lib.buildReport === 'function') {
   const builderText = read(builderFile);
   const spawns = builderText.match(/spawnSync\(/g) || [];
   ok(spawns.length === 1 && /spawnSync\(process\.execPath,/.test(builderText) && !/\b(exec|execSync|spawn|execFile|execFileSync|fork)\(/.test(builderText.replace(/spawnSync\(/g, '')), 'guard: build-report.mjs starts one process only, this same Node, and no other child call', `${spawns.length} spawnSync calls`);
+}
+
+// ---- one cut rule. The chat-only lines never reach the saved report, in HTML and in Markdown ----------------------
+{
+  // a reply as the chat gives it: the progress line before the title and the two chat-only lines after the References section
+  const chatReply = 'Assessment in progress.\n\n' + base.trimEnd() + '\n\nNo HTML, Word or PowerPoint file was built, because this chat cannot run the build scripts. The Markdown above is the deliverable.\n\nProposed learning: keep the checker strict on the build note.\n';
+  const chatLines = ['Assessment in progress.', 'No HTML, Word or PowerPoint file was built', 'Proposed learning:'];
+  ok(!!lib && typeof lib.cutToReport === 'function', 'build-report.mjs exports cutToReport (the one cut rule)');
+  if (lib && typeof lib.cutToReport === 'function') {
+    const cut = lib.cutToReport(chatReply);
+    ok(cut.includes('# Secure by Design assessment: Parcel Locker Notifier\n') && cut.indexOf('Assessment in progress') < 0 && cut.indexOf('# Secure') >= 0, 'the cut keeps the level-1 title and drops the progress line before it', cut.slice(0, 80));
+    ok(chatLines.every((s) => !cut.includes(s)), 'the cut holds none of the three chat-only lines (progress, build note, Proposed learning)', chatLines.filter((s) => cut.includes(s)).join(' | '));
+    ok(cut.includes(base.trim().split('\n').filter((l) => l.trim() !== '').pop()), 'the cut keeps the References section whole (its last line is still there)');
+    ok(lib.cutToReport(base).trim() === base.trim(), 'a reply with no chat-only lines is kept as it is');
+    ok(!lib.htmlPage(chatReply, { branding: true }).match(/Assessment in progress|No HTML, Word or PowerPoint|Proposed learning/) && !lib.htmlPage(chatReply, { branding: false }).match(/Assessment in progress|No HTML, Word or PowerPoint|Proposed learning/), 'the HTML report, branded and plain, holds none of the three chat-only lines');
+    ok(lib.htmlPage(chatReply, { branding: false }) === lib.htmlPage(base, { branding: false }), 'the HTML report from a chatty reply is byte-for-byte the report from the clean reply (one cut rule)');
+  }
+}
+
+// ---- each report table sits in its own horizontal scroll wrapper, with normal word wrapping ------------------------
+{
+  const page = lib ? lib.htmlPage(base, { branding: true }) : '';
+  const tables = (page.match(/<table>/g) || []).length;
+  ok(tables > 0, 'the fixture report has tables to check', String(tables));
+  ok((page.match(/<div><table>/g) || []).length === tables, 'each report table sits in its own scroll wrapper (a div around it, no attribute)', `${tables} tables`);
+  ok(/main>div\{[^}]*overflow-x:auto/.test(page), 'the scroll wrapper scrolls sideways inside itself (main>div, overflow-x auto)');
+  ok(!/overflow-wrap/.test(page), 'no report style uses overflow-wrap (no mid-word breaks, no crushed columns)');
 }
 
 fs.rmSync(tmpRoot, { recursive: true, force: true });

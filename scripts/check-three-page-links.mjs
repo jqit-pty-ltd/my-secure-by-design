@@ -1,6 +1,5 @@
 #!/usr/bin/env node
-// check-three-page-links.mjs - the three pages of a public product link to each other (T-3651, architect
-// decision 2026-12-07#legion7-138). It reads one page's text and the product map, and says which of the page's
+// check-three-page-links.mjs - the three pages of a public product link to each other. It reads one page's text and the product map, and says which of the page's
 // two links are missing, or placed where a reader will not find them.
 //
 //   node check-three-page-links.mjs --map <product-map.json> --product <id> --page <landing|home|pages>

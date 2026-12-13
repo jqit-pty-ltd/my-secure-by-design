@@ -26,7 +26,7 @@ Source: Australian Bureau of Statistics, Australian and New Zealand Standard Ind
 - Standard: Australian and New Zealand Standard Industrial Classification (ANZSIC), 2006, catalogue 1292.0.
 - Edition and date: 2006 (Revision 2.0), released 26/06/2013 (ANZSIC 2006 was first released in February 2006).
 
-- Licence: Creative Commons Attribution 4.0 International. The ABS copyright page says that all material on its website is provided under that licence. None of the exceptions it lists names ANZSIC or a classification. The architect read that page on 5 December 2026 (decision 2026-12-05#legion7-026).
+- Licence: Creative Commons Attribution 4.0 International. The ABS copyright page says that all material on its website is provided under that licence. None of the exceptions it lists names ANZSIC or a classification. The architect read that page on 5 December 2026 (decision).
 
 - The titles below were read from the ABS page "Division and subdivision codes and titles" on 5 December 2026 by a read-only helper. The helper read a summary of the page, so a person should still look at that page once.
 
