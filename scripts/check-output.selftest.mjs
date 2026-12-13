@@ -85,9 +85,9 @@ ok(fs.existsSync(checker), 'check-output.mjs exists');
   ok(!!m, 'SKILL.md has front matter then a blank line then the body');
   if (m) {
     const keys = m[1].split('\n').filter((l) => /^[A-Za-z-]+:/.test(l)).map((l) => l.split(':')[0]);
-    ok(JSON.stringify(keys) === JSON.stringify(['name', 'description', 'scope', 'version']), 'the front matter holds only name, description, scope and version (the version line is T-3451\'s, decision -018)', keys.join(','));
+    ok(JSON.stringify(keys) === JSON.stringify(['name', 'description', 'scope', 'version']), 'the front matter holds only name, description, scope and version ', keys.join(','));
     ok(/^name: mysbd$/m.test(m[1]), 'the skill name is mysbd');
-    ok(/^scope: internal$/m.test(m[1]), 'the scope is internal (an inner-ring skill, as sbd-github declared it before it became the -github mode)');
+    ok(/^scope: internal$/m.test(m[1]), 'the scope is internal (an inner-ring skill, as it was declared before its second mode moved in)');
     ok(path.basename(skillDir) === 'mysbd', 'the folder name equals the skill name');
     ok(!!bm && bm[1] === supplied, 'the fixed block between its markers equals the supplied text byte for byte');
     ok(!!bm && /closing line/.test(bm[2]) && /no learning: <reason>/.test(bm[2]) && /Do not write it anywhere yourself/.test(bm[2]), 'the Run end section says the learning is proposed in chat as the closing line and never written by the run');
@@ -144,7 +144,7 @@ expectRefuse('a design path that is not there', check(base, { design: path.join(
   for (const name of fs.readdirSync(casesDir)) {
     const dir = path.join(casesDir, name);
     if (!fs.statSync(dir).isDirectory()) continue;
-    if (name === 'modes') continue; // the made-up cases of the two modes (T-3276): their own rows run in section 18 and in the page selftest
+    if (name === 'modes') continue; // the made-up cases of the two modes: their own rows run in section 18 and in the page selftest
     const exp = JSON.parse(read(path.join(dir, 'expect.json')));
     const res = check(read(path.join(dir, 'output.md')), {
       design: path.join(dir, 'design.md'),
@@ -172,6 +172,10 @@ mutate('an invented actor', '| TS-A1 Individual outsider | C-04 to C-01 over F-0
 mutate('an invented control in the threat table', '| PR.AA Identity Management, Authentication, and Access Control |', '| PR.XX Magic shield |', 'CONTROL-UNKNOWN');
 mutate('a control in the threat table that the controls table lacks', '| DE.CM Continuous Monitoring |', '| ID.AM Asset Management |', 'CONTROL-NOT-IN-TABLE');
 mutate('an invented control in the controls table', '| DE.CM | Continuous Monitoring |', '| DE.ZZ | Continuous Monitoring |', 'CONTROL-UNKNOWN');
+
+// ---- 6b. threat-row IDs: a letter prefix, an optional hyphen and digits; no ID repeats in a table ------------------------
+mutate('a threat ID that reads undefined', '| R-01 | A caller pretends', '| undefined | A caller pretends', 'THREAT-ID-SHAPE');
+mutate('a threat ID repeated in the same table', '| R-02 | A delivery event', '| R-01 | A delivery event', 'THREAT-ID-REPEAT');
 
 // ---- 7. the layout and the columns -----------------------------------------------------------------------------
 mutate('a wrong title', '# Secure by Design assessment: Parcel Locker Notifier', '# Assessment of Parcel Locker Notifier', 'TITLE');
@@ -284,7 +288,8 @@ expectError('an output path that is not there', run(['check', '--output', path.j
   const lf = path.join(skillDir, 'LEARNINGS.md');
   ok(fs.existsSync(lf), 'LEARNINGS.md is in the skill folder');
   const r = run(['check-learnings-file', '--file', lf]);
-  ok(r.code === 0 && /^verdict: pass$/m.test(r.out), 'the shipped LEARNINGS.md rows have all four parts', r.out.trim().split('\n').slice(-2).join(' | '));
+  // the declassification scan refuses any text in LEARNINGS.md, so the shipped file is empty. An empty file has no row to read, and the checker refuses it as ROW-NONE, the honest answer
+  ok(fs.statSync(lf).size === 0 && r.code !== 0 && /ROW-NONE/.test(r.out), 'the shipped LEARNINGS.md is empty (the scan refuses any text in it), so the row check finds no row and refuses ROW-NONE', r.out.trim().split('\n').slice(-2).join(' | '));
   const row = '## L1 - 2026-12-02 - a made-up learning\n**Symptom:** s\n**Root cause:** r\n**Smallest fix:** f\n**Eval case:** e\n';
   const lfile = (t) => { const f = path.join(fresh(), 'LEARNINGS.md'); fs.writeFileSync(f, t); return run(['check-learnings-file', '--file', f]); };
   expectPass('a row with the four parts', lfile('# l\n\n' + row));
@@ -323,6 +328,58 @@ expectError('an output path that is not there', run(['check', '--output', path.j
   ok(shipped.code === 0, 'the shipped cases folder is clean of id shapes', shipped.out.trim().split('\n').slice(-3).join(' | '));
 }
 
+// ---- 15b. the one vendored file the id-shape classes do not read ----------------------------------------
+// vendor/deckcore/pptxgen.bundle.js (pptxgenjs 4.0.1, third-party, MIT) holds 23 GUIDs and 2 twelve-digit constants that belong to the Office file format. The scan skips ONLY the
+// guid, 12-digit and 32+ hex classes for that one file, named, and only while its SHA-256 is the one registered in check-output.mjs; every other class, every name of the term list
+// and every other file read every byte as before. A 64-hex string is allowed only in the pin file (<hex>  <file>) and on the notice's SHA-256 line, and only when it equals the SHA-256
+// of the file that line names. The fixtures are the real vendored files copied into made-up folders.
+{
+  const vendorDir = path.join(skillDir, 'vendor', 'deckcore');
+  const realBundle = fs.readFileSync(path.join(vendorDir, 'pptxgen.bundle.js'));
+  const realPin = fs.readFileSync(path.join(vendorDir, 'pptxgen.bundle.js.sha256'), 'utf8');
+  const realNotice = fs.readFileSync(path.join(vendorDir, 'NOTICE.md'), 'utf8');
+  const realPage = fs.readFileSync(path.join(skillDir, 'page', 'mysbd.html'));
+  const terms2 = path.join(fresh(), 'terms.txt');
+  fs.writeFileSync(terms2, '# made-up terms for the selftest\nHalvorsen Fabrication\n');
+  const termsInBundle = path.join(fresh(), 'terms.txt');
+  fs.writeFileSync(termsInBundle, '# a term that the bundle itself holds\ngitbrent.github.io\n');
+  const vendorFolder = (over = {}) => {
+    const d = fresh();
+    const files = { 'pptxgen.bundle.js': realBundle, 'pptxgen.bundle.js.sha256': realPin, 'NOTICE.md': realNotice, ...over };
+    for (const [n, t] of Object.entries(files)) { if (t === null) continue; fs.mkdirSync(path.dirname(path.join(d, n)), { recursive: true }); fs.writeFileSync(path.join(d, n), t); }
+    return d;
+  };
+  const scanDir = (d, termFile = terms2) => run(['scan-folder', '--folder', d, '--terms', termFile]);
+  const oneByte = (buf, at) => { const b = Buffer.from(buf); b[at] = b[at] === 0x61 ? 0x62 : 0x61; return b; };
+  expectPass('the vendored bundle, its pin file and its notice, as shipped', scanDir(vendorFolder()));
+  expectRefuse('the same bundle with ONE byte changed (the hash no longer matches)', scanDir(vendorFolder({ 'pptxgen.bundle.js': oneByte(realBundle, 200000) })), 'SCAN-ID');
+  expectRefuse('the same bundle bytes under another file name (the exemption names the file)', scanDir(vendorFolder({ 'pptxgen.bundle.js': null, 'other-name.js': realBundle, 'NOTICE.md': null, 'pptxgen.bundle.js.sha256': null })), 'SCAN-ID');
+  expectRefuse('the bundle with a made-up name term in it (names read every byte of an exempt file)', scanDir(vendorFolder(), termsInBundle), 'SCAN-NAME');
+  expectRefuse('a GUID in another file beside the intact bundle', scanDir(vendorFolder({ 'note.md': 'Tenant 4f9c2a1e-8b7d-4c3a-9e5f-1a2b3c4d5e6f owns it.\n' })), 'SCAN-ID');
+  expectRefuse('a twelve-digit number in another file beside the intact bundle', scanDir(vendorFolder({ 'note.md': 'Account 123456789012 owns it.\n' })), 'SCAN-ID');
+  expectRefuse('an address in the bundle class that is still read (10.20.30.40 in another file)', scanDir(vendorFolder({ 'note.md': 'The gateway is 10.20.30.40.\n' })), 'SCAN-ID');
+  const hex = (realPin.match(/^[0-9a-f]{64}/) || [''])[0];
+  expectRefuse('the right 64-hex string in a file that is not the pin file or the notice', scanDir(vendorFolder({ 'note.md': `The hash is ${hex}.\n` })), 'SCAN-ID');
+  expectRefuse('a pin file holding a 64-hex string that is not the hash of the file it names', scanDir(vendorFolder({ 'pptxgen.bundle.js.sha256': `${'a'.repeat(64)}  pptxgen.bundle.js\n` })), 'SCAN-ID');
+  expectRefuse('a pin file naming a file that is not there', scanDir(vendorFolder({ 'pptxgen.bundle.js.sha256': `${hex}  missing.js\n` })), 'SCAN-ID');
+  expectRefuse('a notice whose SHA-256 line holds another hash', scanDir(vendorFolder({ 'NOTICE.md': realNotice.replace(hex, 'b'.repeat(64)) })), 'SCAN-ID');
+  expectRefuse('a notice whose SHA-256 line names another file than the one the hash belongs to', scanDir(vendorFolder({ 'NOTICE.md': realNotice.replace(/SHA-256 of `pptxgen\.bundle\.js`/, 'SHA-256 of `NOTICE.md`') })), 'SCAN-ID');
+  expectRefuse('the SHA-256 written a second time in the notice, off its own line', scanDir(vendorFolder({ 'NOTICE.md': `${realNotice}\nAgain: ${hex}\n` })), 'SCAN-ID');
+  // the page carries the same bundle between its two marker lines: exempt while the block is exactly the registered file, and not otherwise
+  const pageText = realPage.toString('utf8');
+  const open = pageText.indexOf('/* vendor-begin pptxgenjs 4.0.1 */');
+  ok(open > 0, 'the offline page holds the vendored bundle block the scan reads');
+  expectPass('the offline page with its vendored bundle block, as built', scanDir(vendorFolder({ 'pptxgen.bundle.js': null, 'pptxgen.bundle.js.sha256': null, 'NOTICE.md': null, 'mysbd.html': realPage })));
+  const inside = oneByte(realPage, open + 400000);
+  expectRefuse('the offline page with ONE byte changed inside its vendored bundle block', scanDir(vendorFolder({ 'pptxgen.bundle.js': null, 'pptxgen.bundle.js.sha256': null, 'NOTICE.md': null, 'mysbd.html': inside })), 'SCAN-ID');
+  expectRefuse('the offline page with a GUID outside its vendored bundle block', scanDir(vendorFolder({ 'pptxgen.bundle.js': null, 'pptxgen.bundle.js.sha256': null, 'NOTICE.md': null, 'mysbd.html': Buffer.from(pageText.replace('<body>', '<body><!-- 4f9c2a1e-8b7d-4c3a-9e5f-1a2b3c4d5e6f -->')) })), 'SCAN-ID');
+  expectRefuse('the offline page with a name term outside its vendored bundle block', scanDir(vendorFolder({ 'pptxgen.bundle.js': null, 'pptxgen.bundle.js.sha256': null, 'NOTICE.md': null, 'mysbd.html': Buffer.from(pageText.replace('<body>', '<body>Halvorsen Fabrication')) })), 'SCAN-NAME');
+  // the real skill folder reads clean at the level of the whole skill and at the level of its page folder
+  // (the skill folder as a whole holds made-up GUIDs and addresses in its own selftests, on main as well, so it is not a row: the two folders that carry the vendored file are)
+  expectPass('the real page folder, with its vendored block as built', scanDir(path.join(skillDir, 'page')));
+  expectPass('the real vendor folder', scanDir(path.join(skillDir, 'vendor')));
+}
+
 // ---- 16. the docs the folder must carry (items 9, 12, 13, 16) -----------------------------------------------------------
 {
   for (const f of ['README.md', 'CONTRIBUTING.md', 'LEARNINGS.md', 'CHANGELOG.md', 'packs/NOTICE.md']) ok(fs.existsSync(path.join(skillDir, f)), `${f} is in the folder`);
@@ -350,12 +407,12 @@ expectError('an output path that is not there', run(['check', '--output', path.j
   });
 }
 
-// ---- 18. the two modes (T-3276): the design answer when the design is attached in the chat, and the vendor answer ----------------
+// ---- 18. the two modes: the design answer when the design is attached in the chat, and the vendor answer ----------------
 {
   const modesDir = path.join(casesDir, 'modes');
   const skill = read(path.join(skillDir, 'SKILL.md'));
   // the skill text of the vendor mode: its own marked block after the Run end section, the fixed block untouched
-  // the vendor mode text lives in its own reference file (T-3717); SKILL.md keeps one pointer line to it
+  // the vendor mode text lives in its own reference file; SKILL.md keeps one pointer line to it
   const vendorRef = read(path.join(skillDir, 'references', 'mysbd-vendor.md'));
   ok(vendorRef.includes('<!-- vendor-text-begin -->\n') && vendorRef.trimEnd().endsWith('<!-- vendor-text-end -->'), 'references/mysbd-vendor.md carries the vendor mode text between its own markers');
   const vt = vendorRef;
@@ -372,7 +429,7 @@ expectError('an output path that is not there', run(['check', '--output', path.j
   ok(skill.match(/^description:.*$/m)[0].length <= 1100, 'the skill description stays one short line');
   ok(!/[–—]/.test(skill), 'SKILL.md still carries no en or em dash');
   ok(Buffer.byteLength(skill) < 13000, 'SKILL.md stays under the 13,000-byte R3 line (the Skills Standard cap)', String(Buffer.byteLength(skill)));
-  // the learning check's known words come from the vendor reference too (T-3717): "Negotiate" is found only there,
+  // the learning check's known words come from the vendor reference too: "Negotiate" is found only there,
   // so a capital copy of it in a document is a known word, not a name. Fails on clean main, where the words are not read.
   {
     const dv = fresh();
@@ -416,13 +473,13 @@ expectError('an output path that is not there', run(['check', '--output', path.j
   ok(/\(made up\)/.test(vc.base ? vc.base.name : ''), 'the made-up vendor says in its name that it is made up');
 }
 
-// ---- 15. the text, the checker and the last step agree (T-3510, decision 2026-12-05#legion7-570 item 2) -----------
+// ---- 15. the text, the checker and the last step agree -----------
 // The rows are named in evals/text-checker-evals.json. Built red first: on main the skill text names no rating words
 // and the Run end section names no checker.
 {
   const evals = JSON.parse(read(path.join(skillDir, 'evals', 'text-checker-evals.json')) || '{}');
   const names = (evals.evals || []).map((e) => e.name);
-  ok(JSON.stringify(names) === JSON.stringify(['rating-words-agree', 'run-end-names-the-checker', 'structure-agrees-with-draft', 'bare-request-one-bold-line', 'no-narration-before-assessment', 'real-headings-narrow-tables']), 'the eval file holds the six rows: rating-words-agree, run-end-names-the-checker (T-3510), structure-agrees-with-draft (T-3673), and the three reply rows of T-3690', names.join(','));
+  ok(JSON.stringify(names) === JSON.stringify(['rating-words-agree', 'run-end-names-the-checker', 'structure-agrees-with-draft', 'bare-request-one-bold-line', 'no-narration-before-assessment', 'real-headings-narrow-tables', 'checker-command-agrees', 'md-and-file-route-agree', 'summary-and-outcome-written', 'check-command-runs-as-printed']), 'the eval file holds the ten rows: rating-words-agree, run-end-names-the-checker, structure-agrees-with-draft, the three reply rows of, three inside-run rows of (the version line moves at the 0.3 release, not by hand, C189), and check-command-runs-as-printed', names.join(','));
 
   const skill = read(path.join(skillDir, 'SKILL.md'));
   const fixedEnd = skill.indexOf('<!-- fixed-text-end -->');
@@ -449,7 +506,7 @@ expectError('an output path that is not there', run(['check', '--output', path.j
   ok(/closing line/.test(runEnd) && /no learning: <reason>/.test(runEnd) && /Do not write it anywhere yourself/.test(runEnd), 'run-end-names-the-checker: the pinned Run end phrases are unchanged');
 }
 
-// ---- 19. one reference line form (T-3636, live proof of T-3230 row 9, 7 December 2026) ---------------------------------
+// ---- 19. one reference line form (live proof, 7 December 2026) ---------------------------------
 // The skill text, the packs and the checker agree on one form for a fallback library's line: the pack's Name, Edition and
 // Date, in that order, separated by commas. Built red first: on main the skill text gives no date and no form, and a
 // refusal does not say what the line must carry. The checker's rules are not loosened: each rows below still refuses.
@@ -507,7 +564,7 @@ expectError('an output path that is not there', run(['check', '--output', path.j
   ok(/user's (?:own )?(?:document|file)/i.test(sec), 'reference-line-form: the section keeps a user\'s own document named by its file');
   ok(!/[–—]/.test(sec), 'reference-line-form: the section carries no en or em dash');
 
-  // 6. the label (T-3641, live proof of 7 December 2026): two live runs wrote each line in the pack's form but without the
+  // 6. the label (live proof of 7 December 2026): two live runs wrote each line in the pack's form but without the
   //    library's name in front, and the checker refused them with REF-LINE-MISSING. The checker is not loosened; the skill text
   //    now asks for the label. Built red first: on main the unlabelled answer is refused (the checker row) and the text never asks.
   const unlabelled = (lines) => {
@@ -525,13 +582,13 @@ expectError('an output path that is not there', run(['check', '--output', path.j
   ok(/Threat actors:/.test(sec), 'reference-line-form: the section shows the label with one example, Threat actors:');
 }
 
-// ---- 19. a leading section number on a level-2 heading (T-3664) -----------------------------------------------------------
-// The skill text asks for each section as a level-2 heading "with its number and name" (T-3660), and the checker matched the
+// ---- 19. a leading section number on a level-2 heading -----------------------------------------------------------
+// The skill text asks for each section as a level-2 heading "with its number and name", and the checker matched the
 // controls section with /^controls/i, so "## 7. Controls Table" was refused with SECTION-MISSING while "## Controls Table" passed.
 // The checker now removes a leading number (digits, optional spaces, a full stop or a closing bracket, optional spaces) from a
 // level-2 heading before it matches the name. Nothing else is loosened. Built red first: on main the numbered rows below are refused.
 {
-  // T-3673: the answer is in the thirteen-section structure and its headings carry their numbers, so these rows read the plain form
+  // the answer is in the thirteen-section structure and its headings carry their numbers, so these rows read the plain form
   // (the same answer with the numbers taken off) and put the numbers back in each shape. Section 7 (the AI threat model) is only there with -AI.
   const plain = base.replace(/^## \d+\. /gm, '## ');
   const headingNames = ['Summary', 'Solution Overview', 'Scope', 'Data Classification', 'Architecture', 'Architecture Alignment', 'Threat Model - Standard', 'Security Controls', 'Deviations', 'Residual Risks', 'Assurance', 'References'];
@@ -575,13 +632,13 @@ expectError('an output path that is not there', run(['check', '--output', path.j
   expectRefuse('section-number: "5 Verdict" in the vendor answer is not stripped', vcheck2(vendorPass.replace('\n## Verdict\n', '\n## 5 Verdict\n')), 'SECTION-MISSING');
 }
 
-// ---- 20. the text says each section is a heading (T-3660, decision 2026-12-07#legion7-216 item 3) ------------------------------
+// ---- 20. the text says each section is a heading ------------------------------
 // Live proof of 7 December 2026: a model that read "Markdown, in this order" wrote the nine sections as bold lines and the checker
 // refused all nine. The checker is not loosened (it needs a heading); the skill text now says each section is one. Built red first:
 // the bold-line answer is refused today, and on main the fixed text never asks for headings.
 {
   const sentence = 'Each section is a level-2 Markdown heading with its number and name, as listed.';
-  // T-3673: the answer holds twelve level-2 sections (the AI threat model, section 7, is only there with -AI), numbered 0 to 12 with 7 left out
+  // the answer holds twelve level-2 sections (the AI threat model, section 7, is only there with -AI), numbered 0 to 12 with 7 left out
   const names = ['summary', 'solution overview', 'scope', 'data classification', 'architecture', 'architecture alignment', 'threat model - standard', 'security controls', 'deviations', 'residual risks', 'assurance', 'references'];
   let n = 0;
   const asBold = base.replace(/^## \d+\. (.*)$/gm, (_, name) => `**${++n}. ${name}**`);
@@ -597,7 +654,7 @@ expectError('an output path that is not there', run(['check', '--output', path.j
   expectPass('section-headings: the twelve sections as level-2 headings', headRes);
   ok(!headRes.codes.includes('SECTION-MISSING'), 'section-headings: the heading answer has no SECTION-MISSING');
 
-  // the sentence says "with its number and name", so the answer a model writes from it carries the number: with the T-3664 strip
+  // the sentence says "with its number and name", so the answer a model writes from it carries the number: with the strip
   // (decision: option A, the checker removes a leading number) the numbered level-2 headings pass, whatever number they carry.
   const numbered = asBold.replace(/^\*\*(\d+)\. (.*)\*\*$/gm, '## $1. $2');
   const numRes = check(numbered);
@@ -615,7 +672,7 @@ expectError('an output path that is not there', run(['check', '--output', path.j
   ok(skill.split(sentence).length === 1, 'section-headings: the sentence is in no part of SKILL.md, and the vendor mode text, whose list has three sections under one number, does not carry it');
 }
 
-// ---- 20b. the owner's own sentences of structure v0.7 carried word for word (T-3673, decisions 2026-12-07#legion7-362 and -379) ----
+// ---- 20b. the owner's own sentences of structure v0.7 carried word for word ----
 // Built red first: on the PR head section 3 said "of the solution and its data", which dropped the owner's "High level only".
 // Each sentence is the structure file's owner text with its provenance tag taken off. It must sit once in SKILL.md and once in the supplied text.
 {
@@ -639,7 +696,7 @@ expectError('an output path that is not there', run(['check', '--output', path.j
   }
 }
 
-// ---- 21. the thirteen-section structure of release 0.2 (T-3673, decisions 2026-12-07#legion7-362, -372, -376, -379 and -389) ------------
+// ---- 21. the thirteen-section structure of release 0.2 ------------
 // The checker's section list is structure v0.7: 0 Summary, 1 Solution overview, 2 Scope, 3 Data classification, 4 Architecture,
 // 5 Architecture alignment, 6 Threat model - standard, 7 Threat model - AI (with -AI), 8 Security controls, 9 Deviations, 10 Residual
 // risks, 11 Assurance, 12 References, with one id chain through them. Built red first: on main the old nine-section answer passes
@@ -664,7 +721,7 @@ expectError('an output path that is not there', run(['check', '--output', path.j
   ok(check(aiText.replace(/## 7\. Threat Model - AI\n[\s\S]*?\n(?=## 8\.)/, ''), { design: aiDesign, ai: true }).out.includes('section=threat model - ai'), 'structure: the missing AI section is named threat model - ai');
   expectPass('structure: an answer with the AI section and no -AI flag', check(aiText, { design: aiDesign }));
   expectPass('structure: a plain answer with no AI section and no -AI flag', check(base));
-  // section 3 may carry either name (architect decision 2026-12-07#legion7-518, item 4): "Data classification" or "High level only"
+  // section 3 may carry either name (architect decision, item 4): "Data classification" or "High level only"
   const highLevel = base.replace('## 3. Data Classification\n', '## 3. High level only\n');
   ok(highLevel !== base, 'structure: the high-level-only row holds the heading to change');
   expectPass('structure: section 3 named High level only', check(highLevel));
@@ -679,6 +736,12 @@ expectError('an output path that is not there', run(['check', '--output', path.j
   ok(base.includes('```\n'), 'structure: the base answer draws its logical diagram in a code block');
   expectRefuse('structure: no logical diagram', check(base.replace(/```\n[\s\S]*?```\n/, '')), 'DIAGRAM-MISSING');
   mutate('structure: a component the diagram leaves out', 'C-03 Resident phone --F-03--> C-02 Locker controller --F-04--> C-01', 'C-03 Resident phone --F-03--> C-01', 'DIAGRAM-ID-MISSING');
+  // a line inside a fenced diagram is a picture, never a table row, even when it starts with a pipe; a real table beside it still is one
+  const pipeDiagram = base.replace(/```\n[\s\S]*?```\n/, '```\n| C-04 Courier system --F-01--> C-01 Notifier web service --F-02--> C-03 Resident phone |\n| C-03 Resident phone --F-03--> C-02 Locker controller --F-04--> C-01 Notifier web service |\n```\n');
+  ok(pipeDiagram !== base, 'structure: the base diagram was replaced by a fenced diagram whose lines start with a pipe');
+  expectPass('structure: a fenced diagram with pipe lines is not read as a table', check(pipeDiagram));
+  expectRefuse('structure: a fenced pipe diagram beside a component table with a renamed column', check(pipeDiagram.replace('| Trust zone |', '| Zone |')), 'COMPONENT-COLUMNS');
+  expectRefuse('structure: a fenced pipe diagram beside a flows table with a renamed column', check(pipeDiagram.replace('| Encryption in transit |', '| Crypto |')), 'FLOW-COLUMNS');
   mutate('structure: a component table column renamed', '| Trust zone |', '| Zone |', 'COMPONENT-COLUMNS');
   mutate('structure: a flows table column renamed', '| Encryption in transit |', '| Crypto |', 'FLOW-COLUMNS');
   mutate('structure: a flow from a component that is not in the table', '| F-01 | C-04 | C-01 |', '| F-01 | C-09 | C-01 |', 'CHAIN-COMPONENT-UNKNOWN');
@@ -736,10 +799,10 @@ expectError('an output path that is not there', run(['check', '--output', path.j
   ok(/threat model method is chosen once/i.test(skillText) && /STRIDE is the default/.test(skillText), 'skill-text: CONTEXT states the method choice, STRIDE the default');
 }
 
-// ---- 24. the -html option (T-3649; architect decisions 2026-12-07#legion7-090 item 2 and 2026-12-07#legion7-162 item 1) -----------------
+// ---- 24. the -html option -----------------
 // The option opens the page installed beside SKILL.md in the default browser and does nothing else. The file is read, never a model. The judge below reads the
 // option's description sentence and its mode section; the rows run it on the real SKILL.md and on made-up ones that each break one rule.
-// The three open commands, word for word (the independent read of T-3649 found a trailing argument, a chained command, a variable, another file name and a file: address all passing a judge that
+// The three open commands, word for word (the independent read found a trailing argument, a chained command, a variable, another file name and a file: address all passing a judge that
 // only looked for words). Each runs under any shell on its system: the Windows one is explorer.exe, which takes no switch that a Unix-style shell could turn into a path.
 const HTML_COMMAND_LINES = [
   '- Windows: `explorer.exe "<skill folder>\u005cpage\u005cmysbd.html"`',
@@ -835,14 +898,18 @@ function htmlOptionProblems(skillText) {
   const evalFile = path.join(skillDir, 'evals', 'html-evals.json');
   let cases = null;
   try { cases = JSON.parse(read(evalFile)); } catch { cases = null; }
-  const c0 = cases && Array.isArray(cases.evals) && cases.evals.length === 1 ? cases.evals[0] : null;
-  ok(!!c0 && c0.prompt === '/jqit:mysbd -html', 'html-option: evals/html-evals.json holds one case and its prompt is /jqit:mysbd -html');
+  // the file holds the -html case first, then the -plain switch's case (the same file, as the task file names it)
+  // item 3 added the default-output case third (the -html case, the -plain case, then the branded default), so there are three
+  const c0 = cases && Array.isArray(cases.evals) && cases.evals.length === 3 ? cases.evals[0] : null;
+  ok(!!c0 && c0.prompt === '/jqit:mysbd -html', 'html-option: evals/html-evals.json holds the -html case first and its prompt is /jqit:mysbd -html');
+  const plainCase = cases && Array.isArray(cases.evals) && cases.evals[1] ? cases.evals[1] : null;
+  ok(!!plainCase && /-plain/.test(plainCase.prompt) && plainCase.assertions.some((a) => /-plain/.test(a.text) && /footer/.test(a.text)), 'evals/html-evals.json holds the -plain switch case second, and it asserts the footer line is left out');
   const asserts = c0 ? c0.assertions.map((a) => a.text.toLowerCase()).join(' | ') : '';
   for (const [label, re] of [['the page file in the skill folder is opened', /page\/mysbd\.html[^|]*opened|opens[^|]*page\/mysbd\.html/], ['no assessment is started', /no assessment/], ['no question is asked', /no question/], ['no network call is made', /no network call/],
     ['no file is written', /no file is written/], ['an absent page is said in one sentence with the release\'s download named', /absent[^|]*one sentence[^|]*download|one sentence[^|]*download/]]) ok(re.test(asserts), `html-option: the eval case asserts ${label}`);
 }
 
-// ---- 22. the reply rules of T-3690 (decision 2026-12-08#legion7-269, option A) ----------------------------------------
+// ---- 22. the reply rules ----------------------------------------
 // Points 2 to 4: a bare request gets one bold ask line; the reply opens at the title with at most one in-progress line;
 // the headings are real and the tables are narrow. Each rule is stated once in the fixed block of SKILL.md and word for
 // word in cases/skill-text.supplied.md. The reply check is the checker's check-reply command, run on made-up replies.
@@ -879,7 +946,7 @@ function htmlOptionProblems(skillText) {
   expectPass('positive control: the ok-design-only assessment passes the reply check', reply(path.join(casesDir, 'ok-design-only', 'output.md')));
 }
 
-// ---- 20. the Output section (T-3719, architect decision 2026-12-08#legion7-879 row A) ----------------------------------------------
+// ---- 20. the Output section ----------------------------------------------
 // The HTML report is the default and -md keeps the Markdown. The section sits after Run end and before Rating words, so the fixed
 // block is still followed directly by Run end (section 1), and the fixed block is not changed by a byte.
 {
@@ -887,7 +954,7 @@ function htmlOptionProblems(skillText) {
   const at = skillNow.indexOf('\n## Output\n');
   const after = at < 0 ? '' : skillNow.slice(at + 1);
   const section = at < 0 ? '' : after.slice(0, after.indexOf('\n## ', 4) < 0 ? after.length : after.indexOf('\n## ', 4));
-  ok(at >= 0, 'SKILL.md has an Output section (the HTML report is the default, T-3719)');
+  ok(at >= 0, 'SKILL.md has an Output section (the HTML report is the default)');
   ok(at > skillNow.indexOf('\n## Run end\n') && at < skillNow.indexOf('\n## Rating words\n'), 'the Output section sits after Run end and before Rating words');
   ok(/HTML report/.test(section) && /default/i.test(section), 'the Output section names the HTML report as the default');
   ok(/`-md`/.test(section) && /Markdown/.test(section), 'the Output section names -md as the flag that keeps the Markdown');
@@ -896,7 +963,71 @@ function htmlOptionProblems(skillText) {
   ok(!new RegExp(['fly' + 'wheel', 'take' + '[ -]step'].join('|'), 'i').test(section), 'the Output section carries none of the words the public wiring markers refuse');
   const fixedNow = skillNow.slice(skillNow.indexOf('<!-- fixed-text-begin -->'), skillNow.indexOf('<!-- fixed-text-end -->'));
   const fixedHash = crypto.createHash('sha256').update(skillNow.split('\n').slice(7, 73).join('\n') + '\n').digest('hex');
-  ok(fixedNow.length > 0 && fixedHash === '29016dbbe1f9dbefacad705d6726962eebf37ad5404c7f271b3aace6012259ca', 'lines 8 to 73 of SKILL.md (the owner\'s fixed block) keep the SHA-256 they had before T-3719', fixedHash);
+  ok(fixedNow.length > 0 && fixedHash === '29016dbbe1f9dbefacad705d6726962eebf37ad5404c7f271b3aace6012259ca', 'lines 8 to 73 of SKILL.md (the owner\'s fixed block) keep the SHA-256 they had before the change', fixedHash);
+}
+
+// ---- 21. the four inside-run findings of 0.2.2 -----------------------
+// The skill text and the README agree on four points the inside run found: the checker command, -md against the file route, the
+// Summary and outcome rules, and the version line. Built red first: on main SKILL.md gives no checker command, the README says the
+// output is Markdown only, the Summary rules are not written down, and the version line reads 0.1.0 while the product is 0.2.2.
+{
+  const sectionOf = (t, title) => {
+    const a = t.indexOf(`\n## ${title}\n`);
+    if (a < 0) return '';
+    const b = t.indexOf('\n## ', a + 1);
+    return t.slice(a + 1, b < 0 ? t.length : b);
+  };
+  const skill = read(path.join(skillDir, 'SKILL.md'));
+  const readme = read(path.join(skillDir, 'README.md'));
+  const fixedEnd = skill.indexOf('<!-- fixed-text-end -->');
+
+  // checker-command-agrees: one command in code, the same in SKILL.md (outside the fixed block) and the README
+  const checkCmd = (t) => (t.match(/`(node scripts\/check-output\.mjs check --output [^`]*)`/) || [])[1] || '';
+  const cmdSkill = checkCmd(skill);
+  const cmdReadme = checkCmd(readme);
+  ok(cmdSkill !== '' && cmdSkill === cmdReadme, 'checker-command-agrees: SKILL.md gives the checker command the README gives, word for word', `skill "${cmdSkill}" readme "${cmdReadme}"`);
+  ok(cmdSkill !== '' && skill.indexOf(cmdSkill) > fixedEnd, 'checker-command-agrees: the SKILL.md checker command sits outside the fixed block');
+  ok(/'check': cmdCheck|check: cmdCheck/.test(read(checker)) && /--design-attached/.test(read(checker)), 'checker-command-agrees: the checker holds the check command and the --design-attached form the line names');
+
+  // md-and-file-route-agree: the HTML report is the default, -md gives Markdown only, and the README says so too
+  const outSec = sectionOf(skill, 'Output');
+  ok(/HTML report/.test(outSec) && /default/i.test(outSec) && /`-md`/.test(outSec) && /Markdown only/.test(outSec), 'md-and-file-route-agree: the Output section says the HTML report is the default and -md gives the Markdown only');
+  ok(!/output is Markdown only/i.test(readme), 'md-and-file-route-agree: the README does not say the output is Markdown only');
+  ok(/HTML report/.test(readme) && /`-md`/.test(readme), 'md-and-file-route-agree: the README names the HTML report as the default and -md as the Markdown route');
+  ok(fs.existsSync(path.join(skillDir, 'scripts', 'build-report.mjs')), 'md-and-file-route-agree: the builder named in the Output section exists in the skill folder');
+
+  // summary-and-outcome-written: the rules are in SKILL.md outside the fixed block, and the checker applies them
+  const sumSec = sectionOf(skill, 'Summary and Outcome');
+  ok(sumSec !== '' && skill.indexOf(sumSec) > fixedEnd, 'summary-and-outcome-written: SKILL.md has a Summary and outcome section, outside the fixed block');
+  ok(/three to five lines/.test(sumSec) && /Deviations/.test(sumSec) && /proposed outcome/i.test(sumSec), 'summary-and-outcome-written: the section states three to five lines, and that the proposed outcome is the one the Deviations section states');
+  ok(/SUMMARY-LENGTH/.test(sumSec) && /SUMMARY-OUTCOME-MISMATCH/.test(sumSec), 'summary-and-outcome-written: the section names the two refusals the checker gives');
+  const core = read(path.join(skillDir, 'scripts', 'check-core.mjs'));
+  ok(/SUMMARY-LENGTH/.test(core) && /SUMMARY-OUTCOME-MISMATCH/.test(core), 'summary-and-outcome-written: the checker holds both refusals');
+  const mismatch = base.replace('- Proposed outcome: Non-compliant, with 1 deviation', '- Proposed outcome: Compliant, with 1 deviation');
+  expectRefuse('summary-and-outcome-written: a Summary that names Compliant against a Deviations section that states Non-compliant', check(mismatch), 'SUMMARY-OUTCOME-MISMATCH');
+
+  // the version line is not checked here: it moves at the 0.3 release step, never by hand (C189)
+}
+
+// ---- 22. the check command runs as SKILL.md prints it (architect order 2026-12-10 21:25) ----------------------------------
+// SKILL.md prints the checker command with every required argument. The row fills its placeholders with fixture paths, drops the
+// optional [brackets], takes the first of each (a | b) pair, and runs the result. Built red first: on the 0.2.2 text the command has
+// no --packs, so the checker refuses it with '--packs is required'.
+{
+  const skill = read(path.join(skillDir, 'SKILL.md'));
+  const printed = (skill.match(/`(node scripts\/check-output\.mjs check --output [^`]*)`/) || [])[1] || '';
+  ok(printed !== '', 'check-command-runs-as-printed: SKILL.md prints the check command');
+  ok(/--packs <folder>/.test(printed.replace(/\[[^\]]*\]/g, '')), 'check-command-runs-as-printed: --packs is a required argument of the printed command (not in the optional brackets)', printed);
+  const d = fresh();
+  const assessment = path.join(d, 'assessment.md');
+  const design = path.join(d, 'design.md');
+  fs.copyFileSync(path.join(casesDir, 'ok-design-only', 'output.md'), assessment);
+  fs.copyFileSync(baseDesign, design);
+  const fills = { '<assessment.md>': assessment, '<design.md>': design, '<folder>': packsDir };
+  const words = printed.replace(/\[[^\]]*\]/g, '').replace(/\(([^|()]*)\|[^()]*\)/g, '$1').split(/\s+/).filter(Boolean);
+  const args = words.slice(2).map((w) => fills[w] || w);
+  const r = run(args);
+  ok(r.code === 0 && !/--packs is required/.test(r.out), 'check-command-runs-as-printed: the printed command, with its placeholders filled, exits 0 on a clean fixture', `exit ${r.code} ${r.out.trim().split('\n').slice(-1)[0]}`);
 }
 
 fs.rmSync(tmpRoot, { recursive: true, force: true });

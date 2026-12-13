@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// skill-size.test.mjs - the size rows of the mysbd skill (T-3717).
+// skill-size.test.mjs - the size rows of the mysbd skill.
 //
 //   node skill-size.test.mjs > <log> 2>&1
 //

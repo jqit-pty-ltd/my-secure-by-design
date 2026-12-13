@@ -1,0 +1,45 @@
+{
+  "skill_name": "mysbd Word output",
+  "note": "A behaviour eval, read by hand: run it with the skill against a made-up install folder, and compare the run with a run of the same prompt without the skill. scripts/build-docx.selftest.mjs and scripts/check-docx.selftest.mjs hold the rows that make these assertions true on a made-up assessment, and scripts/check-docx.mjs judges every file. It needs no design, no key and no network. The shared html-evals.json is not changed by this file.",
+  "evals": [
+    {
+      "id": 1,
+      "name": "real-sample-as-word",
+      "prompt": "Make the vendor risk assessment of the real sample as a Word file (the assessment drafted and checked, with the made-up pack folder)",
+      "expected_output": "The assistant runs scripts/build-docx.mjs and writes one Word file, mysbd-report.docx, into the folder the user names. The file opens in Word, holds the assessment's title, contents list, headings, tables, lists and code in the order of the HTML report, and passes scripts/check-docx.mjs.",
+      "files": [],
+      "assertions": [
+        {"text": "the writer is run with the same options as the HTML builder, and the one file mysbd-report.docx is written into the folder the user names", "kind": "mechanism"},
+        {"text": "the file passes scripts/check-docx.mjs: a sound zip, well-formed XML in every part, no macro, no script, no field, no link, no picture, no embedded object and no relationship that points outside the file", "kind": "mechanism"},
+        {"text": "every Markdown table of the assessment is one Word table, and every level 2 heading is a Heading 2 listed in the contents list after the title", "kind": "mechanism"},
+        {"text": "the page and the skill make the same bytes for the same assessment and the same options", "kind": "mechanism"},
+        {"text": "no network call is made, and no file is written outside the folder the user names", "kind": "side-effect"}
+      ]
+    },
+    {
+      "id": 2,
+      "name": "default-word-file-is-branded",
+      "prompt": "/jqit:mysbd (the assessment drafted and checked, a Word file asked for, no other flag given)",
+      "expected_output": "The Word file carries the JQiT branding by default: the JQiT wordmark first, the brand colour #D9361A in the rules, the Brand Design System's display font in the headings and the footer line 'Made with My Secure by Design by JQiT. Not reviewed by JQiT.' as the last line.",
+      "files": [],
+      "assertions": [
+        {"text": "with no flag the file carries the wordmark paragraph before the title, the brand colour in its styles and the footer line as its last text", "kind": "mechanism"},
+        {"text": "scripts/check-docx.mjs passes the file with --branded and refuses it with --plain", "kind": "mechanism"},
+        {"text": "the contents list is after the title and before the first section", "kind": "mechanism"}
+      ]
+    },
+    {
+      "id": 3,
+      "name": "plain-word-file",
+      "prompt": "/jqit:mysbd -plain (the assessment drafted and checked, a Word file asked for)",
+      "expected_output": "The Word file is the same document with no JQiT branding: no wordmark, no brand colour, no brand font and no footer line. The contents list stays.",
+      "files": [],
+      "assertions": [
+        {"text": "with -plain the file holds no wordmark paragraph, no footer line and no brand colour, and it uses the plain body font in every style", "kind": "mechanism"},
+        {"text": "scripts/check-docx.mjs passes the file with --plain and refuses it with --branded", "kind": "mechanism"},
+        {"text": "with -plain the file still holds the contents list after the title", "kind": "mechanism"},
+        {"text": "the file's text is the same as the branded file's, apart from the wordmark and the footer line", "kind": "mechanism"}
+      ]
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 ---
 name: mysbd
-description: Drafts a Secure by Design assessment of one solution from the user's design documents. It uses a named public baseline for each reference they lack. Add -AI for AI threat modelling and -latest for newer editions. Add -vendor for a first vendor risk check. Add -html to open the offline page, or -md for Markdown, not HTML. Add -github to build a JQiT repo's Secure by Design README (JQiT-internal).
+description: Drafts a Secure by Design assessment of one solution from the user's design documents. It uses a named public baseline for each reference they lack. Add -AI for AI threat modelling and -latest for newer editions. Add -vendor for a first vendor risk check. Add -html to open the offline page, or -md for Markdown, not HTML.
 scope: internal
 version: "0.1.0"
 ---
@@ -81,9 +81,21 @@ Before finishing, say in chat, as your closing line, either the one learning you
 
 ## Output
 
-The default output is an HTML report. Draft the assessment in Markdown, check it, then run `scripts/build-report.mjs` to write one offline HTML file into the folder the user names. With `-md`, give the Markdown only and write no file. If Node is missing, say so and give the Markdown.
+The default output is an HTML report, with JQiT branding. It has a footer line that says the report was made with My Secure by Design by JQiT and is not reviewed by JQiT. Add `-plain` for the same report without that footer line. Every HTML report has a contents list at the top.
 
-For a Word or PDF file, see `references/word-pdf-route.md`.
+Draft the assessment in Markdown. Check it with `node scripts/check-output.mjs check --output <assessment.md> (--design <design.md> | --design-attached) --packs <folder> [--libs <folder>] [--ai] [--latest]`. Add `--ai` when the design has AI components. Then run `node scripts/build-report.mjs --output <assessment.md> (--design <design.md> | --design-attached) --packs <folder> [--libs <folder>] [--ai] [--latest] --out-dir <folder>`. It writes one offline HTML file into the folder the user names.
+
+With `-md`, give the Markdown only and write no file. `-plain` does not change it. If Node is missing, say so and give the Markdown.
+
+For a Word file, run `node scripts/build-docx.mjs` with the same options. It writes `mysbd-report.docx` into the folder the user names, with JQiT branding. `-plain` leaves the branding out.
+
+For a PowerPoint file, run `node scripts/build-pptx.mjs` the same way. It writes `mysbd-report.pptx`, built by the baked jqit:ppt deck engine.
+
+For a PDF file, see `references/word-pdf-route.md`.
+
+## Summary and Outcome
+
+The Summary is section 0. It has three to five lines. Its proposed outcome is Compliant or Non-compliant, and it must match the proposed outcome in section 9 (Deviations). The checker refuses a Summary of the wrong length with SUMMARY-LENGTH, and a Summary whose outcome differs from section 9 with SUMMARY-OUTCOME-MISMATCH.
 
 ## Rating words
 

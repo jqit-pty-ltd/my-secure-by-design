@@ -1,5 +1,5 @@
 #!/usr/bin/env pwsh
-# run-evals.ps1 - the eval script of the My Secure by Design promotion target (scripts/promotion/promotion-targets.json, T-3410): it runs the skill's own checker
+# run-evals.ps1 - the eval script of the My Secure by Design promotion target (scripts/promotion/promotion-targets.json): it runs the skill's own checker
 # selftest (Node) and returns its exit code, 0 only when every assertion passes. The promotion command runs it from the repository root; it needs no network and writes nothing
 # outside a temp folder the selftest makes itself. ASCII only; pwsh 7.
 [CmdletBinding()]

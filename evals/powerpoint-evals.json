@@ -1,0 +1,57 @@
+{
+  "skill_name": "mysbd PowerPoint output",
+  "note": "A behaviour eval, read by hand: run it with the skill against a made-up install folder, and compare the run with a run of the same prompt without the skill. scripts/build-pptx.selftest.mjs and vendor/deckcore.check.selftest.mjs hold the rows that make these assertions true on a made-up assessment, and the jqit:ppt checker (its scripts/verify-pptx.mjs, run with --no-images) judges every deck. It needs no design, no key and no network. The shared html-evals.json is not changed by this file.",
+  "evals": [
+    {
+      "id": 1,
+      "name": "real-sample-as-powerpoint",
+      "prompt": "Make the vendor risk assessment of the real sample as a PowerPoint deck (the assessment drafted and checked, with the made-up pack folder)",
+      "expected_output": "The assistant runs scripts/build-pptx.mjs and writes one deck, mysbd-report.pptx, into the folder the user names. The deck opens in PowerPoint, follows the executive-deck order of the jqit:ppt standard (cover, executive summary, sections, decisions requested, appendix) and passes the jqit:ppt checker with no error.",
+      "files": [],
+      "assertions": [
+        {"text": "the writer is run with the same options as the HTML builder, and the one file mysbd-report.pptx is written into the folder the user names", "kind": "mechanism"},
+        {"text": "the jqit:ppt checker, run with --no-images and the deck's own marking, names no error and no warning", "kind": "mechanism"},
+        {"text": "the slides run in this order: cover, executive summary, one group of slides for each section, decisions requested, the closing page, the appendix divider, the appendix", "kind": "mechanism"},
+        {"text": "the classification marking is on every slide, and the assessment's own words are on the slides, passed as plain text", "kind": "mechanism"},
+        {"text": "the page and the skill make the same slides, word for word, for the same assessment and the same options", "kind": "mechanism"},
+        {"text": "no network call is made, and no file is written outside the folder the user names", "kind": "side-effect"}
+      ]
+    },
+    {
+      "id": 2,
+      "name": "default-powerpoint-deck-is-branded",
+      "prompt": "/jqit:mysbd (the assessment drafted and checked, a PowerPoint deck asked for, no other flag given)",
+      "expected_output": "The deck carries the JQiT branding by default: the brand colour #D9361A, the brand font in the slides, the JQiT name on the cover and the footer line 'Made with My Secure by Design by JQiT. Not reviewed by JQiT.' on every content slide.",
+      "files": [],
+      "assertions": [
+        {"text": "with no flag the cover names JQiT My Secure by Design, the brand colour is in the deck and every content slide carries the footer line", "kind": "mechanism"},
+        {"text": "the brand font is a font every reader has, so the jqit:ppt checker names no font error", "kind": "mechanism"},
+        {"text": "the brand colour is the one the HTML report uses", "kind": "mechanism"}
+      ]
+    },
+    {
+      "id": 3,
+      "name": "plain-powerpoint-deck",
+      "prompt": "/jqit:mysbd -plain (the assessment drafted and checked, a PowerPoint deck asked for)",
+      "expected_output": "The deck is the same slides with no JQiT branding: no JQiT name, no brand colour, no brand font and no footer line. The decisions slide and the appendix stay.",
+      "files": [],
+      "assertions": [
+        {"text": "with -plain no part of the file holds the JQiT name, the brand colour or the footer line", "kind": "mechanism"},
+        {"text": "the jqit:ppt checker names no error on the plain deck", "kind": "mechanism"},
+        {"text": "the plain deck's slides say the same words as the branded deck's, apart from the cover credit and the footer line", "kind": "mechanism"}
+      ]
+    },
+    {
+      "id": 4,
+      "name": "powerpoint-file-holds-text-only",
+      "prompt": "Make a PowerPoint deck from an assessment whose text holds markup, a web address and a quotation mark",
+      "expected_output": "The deck shows the markup as text. It holds no macro, no script, no link, no picture, no object and no relationship that points outside the file.",
+      "files": [],
+      "assertions": [
+        {"text": "every character of the assessment is escaped into the slides, so no markup of the assessment is read as markup", "kind": "mechanism"},
+        {"text": "the deck holds no media, no embedding and no macro part, and no slide holds a link or an action", "kind": "mechanism"},
+        {"text": "a link in the assessment keeps its words and its address as text", "kind": "mechanism"}
+      ]
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 {
   "skill_name": "mysbd text and checker agreement",
-  "note": "Deterministic rows (T-3510). scripts/check-output.selftest.mjs reads this file and runs each row on the skill's own files: no model, no network, no real design. The rows were built red first: on agentkit main each one fails, and each passes once the SKILL.md text and the checker agree. The rating words are stated outside the fixed block, which is the owner's verbatim prompt.",
+  "note": "Deterministic rows. scripts/check-output.selftest.mjs reads this file and runs each row on the skill's own files: no model, no network, no real design. The rows were built red first: on agentkit main each one fails, and each passes once the SKILL.md text and the checker agree. The rating words are stated outside the fixed block, which is the owner's verbatim prompt.",
   "evals": [
     {
       "id": 1,
@@ -71,6 +71,49 @@
         {"text": "the fixed block of SKILL.md states the heading and table rule, and cases/skill-text.supplied.md holds the same words byte for byte", "kind": "text"},
         {"text": "a section drawn as a bold numbered line, not a level-2 heading, is refused with HEADING-NOT-REAL", "kind": "mechanism"},
         {"text": "a table cell that breaks an ID across a line, with a line break tag or a dangling stem, is refused with ID-SPLIT, and a clean table passes", "kind": "mechanism"}
+      ]
+    },
+    {
+      "id": 7,
+      "name": "checker-command-agrees",
+      "expected_output": "The checker command that SKILL.md gives for checking an assessment is the same command line the README gives, word for word.",
+      "files": ["SKILL.md", "README.md", "scripts/check-output.mjs"],
+      "assertions": [
+        {"text": "SKILL.md, outside the fixed block, gives one checker command in code, starting 'node scripts/check-output.mjs check --output'", "kind": "text"},
+        {"text": "that command equals the checker command the README gives, word for word", "kind": "agreement"},
+        {"text": "the checker's own command table holds the check command that the line names", "kind": "mechanism"}
+      ]
+    },
+    {
+      "id": 8,
+      "name": "md-and-file-route-agree",
+      "expected_output": "SKILL.md and the README give one account of the output: the HTML report is the default, and -md gives the Markdown only and writes no file. The README never says the output is Markdown only.",
+      "files": ["SKILL.md", "README.md", "scripts/build-report.mjs"],
+      "assertions": [
+        {"text": "the Output section of SKILL.md names the HTML report as the default and -md as the flag that gives the Markdown only", "kind": "text"},
+        {"text": "the README names the HTML report as the default and -md as the Markdown route, and does not say the output is Markdown only", "kind": "text"},
+        {"text": "the builder named in the Output section, scripts/build-report.mjs, exists in the skill folder", "kind": "mechanism"}
+      ]
+    },
+    {
+      "id": 9,
+      "name": "summary-and-outcome-written",
+      "expected_output": "SKILL.md, outside the fixed block, writes down the Summary rules: three to five lines, and a proposed outcome that is the one the Deviations section states. The checker applies both rules.",
+      "files": ["SKILL.md", "scripts/check-core.mjs"],
+      "assertions": [
+        {"text": "the skill text has a Summary and outcome section, outside the fixed block, that states the three to five lines and that the proposed outcome is the one the Deviations section states", "kind": "text"},
+        {"text": "the section names the two refusals, SUMMARY-LENGTH and SUMMARY-OUTCOME-MISMATCH, and the checker holds both", "kind": "agreement"},
+        {"text": "an assessment whose Summary names a different outcome from its Deviations section is refused with SUMMARY-OUTCOME-MISMATCH", "kind": "mechanism"}
+      ]
+    },
+    {
+      "id": 10,
+      "name": "check-command-runs-as-printed",
+      "expected_output": "SKILL.md prints the checker command with every required argument. Run exactly as printed, with the placeholders filled by fixture paths, the command runs and does not refuse for a missing --packs.",
+      "files": ["SKILL.md", "scripts/check-output.mjs"],
+      "assertions": [
+        {"text": "the printed check command names --packs as a required argument, outside the optional brackets", "kind": "text"},
+        {"text": "the printed command, with its placeholders filled, exits 0 on a clean fixture and never prints '--packs is required'", "kind": "mechanism"}
       ]
     }
   ]
