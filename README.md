@@ -1,4 +1,4 @@
-<div align="center">
+<div align="center"> <!-- language-ok: HTML attribute, not prose -->
 
 <p align="center"> <!-- language-ok: HTML attribute or badge token, not prose -->
   <picture>
