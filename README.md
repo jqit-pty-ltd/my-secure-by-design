@@ -151,7 +151,9 @@ Start a new session, type `/mysbd`, and give it the design documents for one sol
 
 ## Executive Summary
 
-The skill turns a solution design into a draft security assessment that a person reviews and approves.
+**The skill turns a solution design into a draft security assessment that a person reviews and approves.**
+
+Details:
 
 | 3 | 6 | 0 |
 |---|---|---|
