@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-d26LkuB5q3iADfWHYDgri8P7e2y0wq5E9Y2qTPxUNNQ='; style-src 'sha256-fXrS6g5sJkRoveXmc07z4LA8xf3KJ2CindHz7UOcbBc='; font-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-d26LkuB5q3iADfWHYDgri8P7e2y0wq5E9Y2qTPxUNNQ=' 'sha256-dS5xbu/S6lopHQjF+102ws0x0cgc2DwJn4liIUNlOtU='; style-src 'sha256-fXrS6g5sJkRoveXmc07z4LA8xf3KJ2CindHz7UOcbBc=' 'sha256-T88fqicqgrmfkKjUmfXNOlVZqc6oqeuvTJxQkcuoQIM='; font-src data:; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <title>My Secure by Design: local page</title>
 <style>/* Fonts, Latin subset, embedded so the page loads nothing. Inter: Copyright (c) 2016 The Inter Project Authors. Space Grotesk: Copyright 2020 The Space Grotesk Project Authors. JetBrains Mono: Copyright 2020 The JetBrains Mono Project Authors. Each is licensed under the SIL Open Font License, Version 1.1; the licence text is in the release NOTICE. */
@@ -245,6 +245,64 @@ input[type=file]::file-selector-button:hover { border-color: var(--solid); }
 @keyframes send-sweep { 0% { transform: translateX(-100%); } 100% { transform: translateX(260%); } }
 @media (prefers-reduced-motion: reduce) { .progress-bar { animation: none; } }
 </style>
+<style>
+/* The hosted page's hero: the jqit.com.au landing page's hero data (data/sbd-hero.json) in this page's own style. */
+.hero-cover { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: clamp(24px, 4vw, 52px); align-items: center; padding-bottom: 36px; }
+.hero-copy { min-width: 0; }
+.hero-cover h1 { max-width: none; font-size: clamp(2rem, 4vw, 3.1rem); }
+.h-line { display: block; } /* one sentence to a line, as on the landing page */
+.hero-intro { color: var(--muted); font-size: 1.04rem; }
+.live { display: inline-block; vertical-align: .1em; margin-right: 4px; font: 700 .68rem/1 var(--font-mono); letter-spacing: .12em; text-transform: uppercase; color: var(--obsidian-900); background: var(--teal-400); border-radius: 999px; padding: 4px 9px; }
+.hero-ticks { list-style: none; margin: 18px 0 26px; padding: 0; display: grid; gap: 8px; }
+.hero-ticks li { position: relative; padding-left: 28px; }
+.hero-ticks li svg { position: absolute; left: 0; top: .28em; width: 1.1em; height: 1.1em; color: var(--accent-text); }
+.btn svg { width: 1.1em; height: 1.1em; flex: none; }
+.term-pfx svg { width: 1em; height: 1em; vertical-align: -0.12em; }
+.hero-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; font: 600 .98rem/1.2 var(--font-display); color: var(--on-solid); background: var(--solid); border: 1px solid var(--solid); border-radius: 999px; padding: 13px 20px; min-height: 48px; text-decoration: none; text-align: center; transition: background .2s, border-color .2s, transform .2s; }
+.btn:hover { background: var(--solid-hover); border-color: var(--solid-hover); transform: translateY(-1px); }
+.btn-ghost { background: transparent; color: var(--text); border-color: var(--line-strong); }
+.btn-ghost:hover { background: var(--tint); border-color: var(--solid); }
+.btn:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.term { margin: 0; min-width: 0; color: #F4F2FB; background: #251C19; border: 1px solid #3A2C27; border-radius: var(--rad); overflow: hidden; box-shadow: 0 30px 70px -24px rgba(11, 11, 20, .55); }
+.term-bar { display: flex; align-items: center; gap: 12px; padding: 9px 14px; background: #2E231F; border-bottom: 1px solid #3A2C27; font: 500 .75rem/1.2 var(--font-mono); color: #B9B6C8; }
+.term-dots { display: inline-flex; gap: 6px; }
+.term-dots i { width: 10px; height: 10px; border-radius: 50%; background: rgba(244, 242, 251, .26); }
+.term-dots i:first-child { background: var(--solid); }
+.term .term-replay { margin-left: auto; font: 500 .75rem/1 var(--font-mono); color: #B9B6C8; background: none; border: 1px solid rgba(244, 242, 251, .55); border-radius: 999px; padding: 4px 12px; min-height: 28px; transform: none; }
+.term .term-replay:hover:not(:disabled) { background: none; color: #F4F2FB; border-color: #F4F2FB; transform: none; }
+.term .term-replay:focus-visible { outline: 3px solid #A78BFA; outline-offset: 2px; }
+.term-body { list-style: none; margin: 0; padding: 16px 16px 12px; display: grid; gap: 7px; font: 500 clamp(11.5px, 1.25vw, 13.5px)/1.55 var(--font-mono); min-height: 9em; }
+.term-body li { display: flex; gap: 10px; align-items: baseline; overflow-wrap: anywhere; }
+.term-pfx { color: #B9B6C8; flex-shrink: 0; }
+.term-cmd .term-pfx { color: #FF6B4A; }
+.term-line { flex: 1 1 auto; min-width: 0; }
+.term-ok { color: var(--teal-400); font-weight: 700; flex-shrink: 0; }
+.term-out { color: #FFFFFF; font-weight: 700; padding-top: 4px; }
+.term-out .term-pfx { color: var(--teal-400); }
+.term figcaption { padding: 0 16px 12px; font: 500 .75rem/1.4 var(--font-sans); color: #B9B6C8; text-align: right; }
+.term.armed li { opacity: 0; transform: translateY(4px); }
+.term.armed li.shown { opacity: 1; transform: none; transition: opacity .28s, transform .28s ease-out; }
+.term.armed li.term-cmd.shown .term-line { animation: term-type .95s steps(26, end) both; }
+.term.armed li .term-ok { opacity: 0; }
+.term.armed li.done .term-ok { opacity: 1; transition: opacity .2s; }
+.term.armed li.shown.active .term-line::after { content: "\258D"; margin-left: 2px; color: var(--teal-400); animation: term-blink 1s steps(2, start) infinite; }
+@keyframes term-type { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+@keyframes term-blink { to { visibility: hidden; } }
+@media (prefers-reduced-motion: reduce) {
+  .term.armed li, .term.armed li .term-ok { opacity: 1; transform: none; transition: none; }
+  .term.armed li .term-line, .term.armed li .term-line::after { animation: none; }
+  .btn, .btn:hover { transition: none; transform: none; }
+}
+/* the Data handling box: the first box under the hero */
+.hosted-data { background: var(--raised); border: 1px solid var(--line); border-radius: var(--rad); padding: clamp(18px, 3vw, 26px) clamp(18px, 3vw, 30px); margin: 0 0 30px; }
+.hosted-data .lead { max-width: none; margin: 0; }
+.hosted-data .lead ul { margin: 0; padding-left: 1.2em; }
+.hosted-data .lead li::marker { color: var(--accent-text); }
+.tool-h { margin: 0 0 18px; }
+@media (max-width: 900px) { .hero-cover { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 480px) { .hero-actions .btn { width: 100%; } }
+</style>
 </head>
 <body>
 <header class="top">
@@ -257,9 +315,30 @@ input[type=file]::file-selector-button:hover { border-color: var(--solid); }
 </div>
 </header>
 <main>
-<section class="hero" aria-labelledby="h-page">
-<p class="kicker">My Secure by Design</p>
-<h1 id="h-page">Secure by Design assessment in 2 steps.</h1>
+<section class="hero hero-cover" data-hero="secure-by-design" aria-labelledby="h-hero">
+<div class="hero-copy">
+<p class="kicker">My Secure by Design · by JQiT</p>
+<h1 id="h-hero"><span class="h-line">Secure by Design.</span> <span class="h-line">Drafted by AI.</span> <span class="h-line">Human in the Loop.</span></h1>
+<p class="hero-intro"><span class="live">Live</span> An open-source AI skill that turns your solution architecture into a draft Secure by Design assessment. It produces an industry-standard threat model, maps controls to recognised frameworks and rates inherent and residual risk.</p>
+<p class="hero-intro">Every draft is ready for human-in-the-loop review. Built by JQiT and released under the MIT licence.</p>
+<ul class="hero-ticks">
+<li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg> Threat modelling, control selection and risk rating, straight from your existing design documents.</li>
+<li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg> Human in the loop by design: every draft is ready for your architect&#39;s review.</li>
+<li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg> Privacy by design: built to retain nothing you provide.</li>
+<li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg> Free and open source, with no vendor lock-in: bring your own AI provider.</li>
+</ul>
+<div class="hero-actions">
+<a class="btn" href="#data-handling">Try Public (Online) Version</a>
+<a class="btn" href="https://github.com/jqit-pty-ltd/my-secure-by-design#installation">Install Skill - Private (Offline)</a>
+</div>
+</div>
+<figure class="term" data-term>
+<div class="term-bar"><span class="term-dots" aria-hidden="true"><i></i><i></i><i></i></span><span>my secure by design</span><button class="term-replay" type="button" hidden>Replay</button></div>
+<ol class="term-body"><li class="term-cmd"><span class="term-pfx" aria-hidden="true">$</span><span class="term-line">/mysbd -AI</span></li><li><span class="term-pfx" aria-hidden="true">&rsaquo;</span><span class="term-line">01 read the solution design</span><span class="term-ok">OK</span></li><li><span class="term-pfx" aria-hidden="true">&rsaquo;</span><span class="term-line">02 references · your control libraries or security standards</span><span class="term-ok">OK</span></li><li><span class="term-pfx" aria-hidden="true">&rsaquo;</span><span class="term-line">03 industry-standard threat model · plus AI threats</span><span class="term-ok">OK</span></li><li><span class="term-pfx" aria-hidden="true">&rsaquo;</span><span class="term-line">04 controls · mapped to recognised frameworks</span><span class="term-ok">OK</span></li><li><span class="term-pfx" aria-hidden="true">&rsaquo;</span><span class="term-line">05 residual risk · deviations raised</span><span class="term-ok">OK</span></li><li class="term-out"><span class="term-pfx" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span><span class="term-line">draft assessment ready · waiting for your review</span></li></ol>
+<figcaption>Our own drawing of a run. Real output may differ.</figcaption>
+</figure>
+</section>
+<div class="hosted-data" id="data-handling">
 <div id="local-note" class="lead">
 <p>
 <strong>Data handling: your design data stays with you.</strong>
@@ -270,7 +349,8 @@ input[type=file]::file-selector-button:hover { border-color: var(--solid); }
 <li>Closing the tab clears every answer.</li>
 </ul>
 </div>
-</section>
+</div>
+<h2 id="h-page" class="tool-h">Secure by Design assessment in 2 steps.</h2>
 
 <fieldset class="modes kinds">
 <legend>Choose how to work</legend>
@@ -1440,6 +1520,41 @@ say('industry-source', ANZSIC_ATTRIBUTION);
 applyMode();
 render();
 
+})();
+</script>
+<script>
+(function () {
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (reduce) return;
+  Array.prototype.forEach.call(document.querySelectorAll('[data-term]'), function (term) {
+    var lines = Array.prototype.slice.call(term.querySelectorAll('.term-body li'));
+    var btn = term.querySelector('.term-replay');
+    var timers = [];
+    var later = function (fn, ms) { timers.push(window.setTimeout(fn, ms)); };
+    var play = function () {
+      timers.forEach(window.clearTimeout); timers = [];
+      term.classList.add('armed');
+      lines.forEach(function (li) { li.classList.remove('shown', 'done', 'active'); });
+      var i = 0;
+      var next = function () {
+        if (i > 0) lines[i - 1].classList.remove('active');
+        if (i >= lines.length) return;
+        var li = lines[i];
+        li.classList.add('shown', 'active');
+        var isCmd = li.classList.contains('term-cmd');
+        later(function () { li.classList.add('done'); }, isCmd ? 950 : 420);
+        i++;
+        later(next, isCmd ? 1250 : 720);
+      };
+      next();
+    };
+    if (btn) { btn.hidden = false; btn.addEventListener('click', play); }
+    if (!('IntersectionObserver' in window)) return;
+    var seen = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) { if (en.isIntersecting) { play(); seen.unobserve(term); } });
+    }, { threshold: 0.35 });
+    seen.observe(term);
+  });
 })();
 </script>
 </body>
