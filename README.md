@@ -16,7 +16,7 @@
   <a href="#installation"><img src="https://img.shields.io/badge/Claude%20Code%20%7C%20Codex%20%7C%20Browser-B3261E" alt="Runs in Claude Code, Codex and the browser"></a>
 </p>
 
-<h3 align="center">Secure by Design made easy.</h3>
+<p align="center"><b>Secure by Design made easy.</b></p>
 
 <p align="center">
   <a href="https://jqit-pty-ltd.github.io/my-secure-by-design/mysbd-online.html"><b>Try Public (Online) Version</b></a> ·
