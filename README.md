@@ -1,16 +1,146 @@
-<img align="right" width="88" src="logo.svg" alt="My Secure by Design">
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="diagrams/brand/flame-for-dark.svg">
+    <img src="diagrams/brand/flame-for-light.svg" height="128" alt="The JQiT flame, the My Secure by Design logo">
+  </picture>
+</p>
 
-# My Secure by Design
+<h1 align="center">My Secure by Design</h1>
 
-**A Secure by Design assessment of your solution, drafted in three steps.** You give it a design. It drafts the threat model, the controls and the risk. You approve.
+<p align="center">
+  <a href="https://github.com/jqit-pty-ltd/my-secure-by-design/stargazers"><img src="https://img.shields.io/badge/%E2%98%85%20stars-GitHub-7C3AED?labelColor=0B0B14" alt="Stars on GitHub"></a>
+  <a href="https://github.com/jqit-pty-ltd/my-secure-by-design/releases/latest"><img src="https://img.shields.io/github/v/release/jqit-pty-ltd/my-secure-by-design?label=release&amp;labelColor=0B0B14&amp;color=D9361A" alt="Latest release"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/licence-MIT-5B21B6?labelColor=0B0B14" alt="Licence: MIT"></a>
+  <a href="#its-own-assessment"><img src="https://img.shields.io/badge/classification-Public-2DD4BF?labelColor=0B0B14" alt="Classification: Public"></a>
+  <a href="https://github.com/jqit-pty-ltd/my-agentic-fleet"><img src="https://img.shields.io/badge/Part%20of%20My%20Agentic%20Fleet-1A1412" alt="Part of My Agentic Fleet"></a>
+  <a href="#installation"><img src="https://img.shields.io/badge/Claude%20Code%20%7C%20Codex%20%7C%20Browser-B3261E" alt="Runs in Claude Code, Codex and the browser"></a>
+</p>
 
-**Part of [My Agentic Fleet](https://github.com/jqit-pty-ltd/my-agentic-fleet)** · Skill · Open source, MIT · Classification: **Public**
+<h3 align="center">Secure by Design made easy.</h3>
 
-Tags: security architecture · threat modelling · AI security · agent skill
+<p align="center">
+  <a href="https://jqit-pty-ltd.github.io/my-secure-by-design/mysbd-online.html"><b>Try Public (Online) Version</b></a> ·
+  <a href="#installation"><b>Install Skill - Private (Offline)</b></a> ·
+  <a href="#how-it-works">See How It Works</a> ·
+  <a href="https://jqit.com.au/products/secure-by-design/">Product Page</a>
+</p>
 
-This page is the product's own Secure by Design self-assessment, drafted with the skill itself from public inputs only. This is a draft assessment for review. It is not a certification.
+---
 
-[Install the Skill](#install) · [See How It Works](#how-it-works) · [Product Page](https://jqit.com.au/products/secure-by-design/)
+**Secure by Design, drafted by AI, with a human in the loop.**
+
+Details:
+
+- **Live:** My Secure by Design is an open-source AI skill. It turns your solution architecture into a draft Secure by Design assessment.
+- It writes an industry-standard threat model, maps controls to recognised frameworks and rates inherent and residual risk.
+- Every draft is ready for human-in-the-loop review. JQiT built it and released it under the MIT licence.
+- **Your design documents are the input:** threat modelling, control selection and risk rating come straight from them.
+- **Human in the loop by design:** every draft is ready for your architect's review.
+- **Privacy by design:** it is built to retain nothing you provide.
+- **Free and open source, with no vendor lock-in:** bring your own AI provider.
+
+[See How It Works](#how-it-works) · [Try Public (Online) Version](https://jqit-pty-ltd.github.io/my-secure-by-design/mysbd-online.html) · [Install Skill - Private (Offline)](#installation)
+
+<p align="center">
+  <img src="diagrams/readme-run.svg" width="720" alt="A drawing of a run. The command /mysbd -AI reads the solution design, picks the references, models the threats plus AI threats, maps the controls and rates the residual risk. The draft then waits for your review.">
+</p>
+
+<p align="center"><sub>Our own drawing of a run. Real output may differ.</sub></p>
+
+## Features
+
+| Public (Online) Version | Skill - Private (Offline) |
+|---|---|
+| A zero-install Secure by Design prompt generator in your browser. It writes one expert assessment prompt and sends nothing. | The local page in the skill package runs on your own machine. Type `/mysbd -html` to open it. |
+| Paste the prompt into the AI assistant your organisation already uses, such as ChatGPT, Claude, Copilot or Gemini. | Bring your own AI provider: Anthropic, OpenAI or Google, with your own key. |
+| **[Open the Public (Online) Version](https://jqit-pty-ltd.github.io/my-secure-by-design/mysbd-online.html)** | **Outputs:** HTML, Markdown, Word and PowerPoint. |
+
+## Also in the Box
+
+| The Diagram Skill (Coming) | The PowerPoint Skill (Coming) |
+|---|---|
+| It turns your design into one clear logical architecture diagram. Every component, trust boundary and data flow sits on one page. | It turns the assessment into an executive deck for the board. The risks, the decisions needed and the actions fit on a few slides. |
+
+## Installation
+
+### 1. Get the Skill
+
+Pick the route for the assistant product you use. Each route marked as proven was run on a clean user folder with no earlier install.
+
+<details open>
+<summary><b>Claude Code</b>, by marketplace (proven)</summary>
+
+Run these two commands inside Claude Code:
+
+```
+/plugin marketplace add jqit-pty-ltd/my-secure-by-design
+/plugin install mysbd@my-secure-by-design
+```
+
+</details>
+
+<details>
+<summary><b>Codex</b>, by marketplace</summary>
+
+Run these two commands in a terminal:
+
+```
+codex plugin marketplace add jqit-pty-ltd/my-secure-by-design
+codex plugin add mysbd@my-secure-by-design
+```
+
+</details>
+
+<details>
+<summary><b>Claude Code and Codex</b>, by the one-step installer</summary>
+
+Windows (PowerShell):
+
+```
+irm https://github.com/jqit-pty-ltd/my-secure-by-design/releases/latest/download/install.ps1 | iex
+```
+
+macOS and Linux:
+
+```
+curl -fsSL https://github.com/jqit-pty-ltd/my-secure-by-design/releases/latest/download/install.sh | sh
+```
+
+To check the script before you run it, download it from the [latest release](https://github.com/jqit-pty-ltd/my-secure-by-design/releases/latest). Compare its SHA-256 with the SHA256SUMS list on that page, then run it.
+
+</details>
+
+<details>
+<summary><b>Claude Code or Codex</b>, by hand</summary>
+
+**Claude Code.** Copy this repository into the `skills` folder of your Claude Code configuration folder, so that `SKILL.md` sits at `skills/mysbd/SKILL.md`. On Windows the configuration folder is `%USERPROFILE%\.claude`, and on macOS and Linux it is `~/.claude`:
+
+```
+git clone https://github.com/jqit-pty-ltd/my-secure-by-design ~/.claude/skills/mysbd
+```
+
+**Codex.** Copy this repository into the `skills` folder of your Codex home folder, which is `~/.codex` unless you changed it:
+
+```
+git clone https://github.com/jqit-pty-ltd/my-secure-by-design ~/.codex/skills/mysbd
+```
+
+</details>
+
+<details>
+<summary><b>The Claude app</b></summary>
+
+Download `mysbd-<version>.zip` from the [latest release](https://github.com/jqit-pty-ltd/my-secure-by-design/releases/latest). Upload it on the app's skill upload screen. It is one folder, `mysbd`, with `SKILL.md` at its top.
+
+</details>
+
+**Gemini CLI.** Not yet proven on a clean user folder. This repository holds no Gemini extension file yet.
+
+### 2. Run `/mysbd`
+
+Start a new session, type `/mysbd`, and give it the design documents for one solution. It writes one draft assessment, to the place you name, and keeps nothing else.
+
+### 3. You're Ready
 
 ## Executive Summary
 
@@ -20,15 +150,15 @@ The skill turns a solution design into a draft security assessment that a person
 |---|---|---|
 | **Steps.** You give a design, it drafts, you approve. Nothing changes until you say yes. | **Named public baselines.** It uses them where you have no library, so a team with no standards of its own can still start. | **Documents kept.** It is built to store nothing you give it, so your design stays with you. |
 
-> **Note:** It runs in an AI assistant today. A page in your browser, for people who use a chat tool rather than an agent, is the next stage of the roadmap.
+> **Note:** It runs in an AI assistant today. The [Public (Online) Version](https://jqit-pty-ltd.github.io/my-secure-by-design/mysbd-online.html) serves people who use a chat tool rather than an agent. It is a page in your browser that writes a prompt for your chat.
 
-**The ask:** run it on one design and tell us what it found. [Install the skill](#install), or [open an issue](../../issues/new/choose) with your feedback.
+**The ask:** run it on one design and tell us what it found. [Install the skill](#installation), or [open an issue](../../issues/new/choose) with your feedback.
 
 ## Who It Is For
 
 | Chat User | IDE User | Architecture Team |
 |---|---|---|
-| Executives, compliance officers and risk owners with a browser and a chat tool. Their way in is a browser page that writes a prompt for their chat. **On the roadmap.** | Security architects, solution architects and engineers with an IDE and an AI assistant. Their way in is the skill and its options. **Available now:** [install it](#install). | Security architects first, then solution and enterprise architects, sharing one team library. **On the roadmap,** growing to the enterprise architecture team. |
+| Executives, compliance officers and risk owners with a browser and a chat tool. Their way in is a browser page that writes a prompt for their chat. **Available now:** [try it](https://jqit-pty-ltd.github.io/my-secure-by-design/mysbd-online.html). | Security architects, solution architects and engineers with an IDE and an AI assistant. Their way in is the skill and its options. **Available now:** [install it](#installation). | Security architects first, then solution and enterprise architects, sharing one team library. **On the roadmap,** growing to the enterprise architecture team. |
 
 ## How It Works
 
@@ -65,35 +195,6 @@ A made-up example of the threat table in a draft:
 
 **What it shows:** each threat names its actor and its rating before and after the controls. References used: STRIDE, the OWASP Top 10 for LLM Applications and NIST SP 800-53. Our own example. Real output may differ.
 
-### Install
-
-Pick the route for the assistant product you use. Each route marked as proven was run on a clean user folder with no earlier install.
-
-**Claude Code, by marketplace (proven).** Run these two commands inside Claude Code:
-
-```
-/plugin marketplace add jqit-pty-ltd/my-secure-by-design
-/plugin install mysbd@my-secure-by-design
-```
-
-**Claude Code, by hand.** Copy this repository into the `skills` folder of your Claude Code configuration folder, so that `SKILL.md` sits at `skills/mysbd/SKILL.md`. On Windows the configuration folder is `%USERPROFILE%\.claude`, and on macOS and Linux it is `~/.claude`:
-
-```
-git clone https://github.com/jqit-pty-ltd/my-secure-by-design ~/.claude/skills/mysbd
-```
-
-**Codex.** Copy this repository into the `skills` folder of your Codex home folder, which is `~/.codex` unless you changed it:
-
-```
-git clone https://github.com/jqit-pty-ltd/my-secure-by-design ~/.codex/skills/mysbd
-```
-
-**The Claude app.** Not yet supported. The app's Skills settings take an app zip, and a one-step installer and the app zip are planned.
-
-**Gemini CLI.** Not yet proven on a clean user folder. This repository holds no Gemini extension file yet.
-
-**First run.** Start a new session, type `/mysbd`, and give it the design documents for one solution. It writes one assessment, to the place you name, and keeps nothing else.
-
 ### Your Data
 
 | Question | Answer | Why |
@@ -129,12 +230,12 @@ Every change is scanned for secrets before it can merge. The checker is built to
 
 ## Its Own Assessment
 
-The sections below are the skill's assessment of itself, in the order of the assessment template. Each is folded. Open the one you need.
+The sections below are the skill's assessment of itself, in the order of the assessment template. It was drafted with the skill itself, from public inputs only. It is a draft assessment for review, not a certification. Each section is folded. Open the one you need.
 
 <details>
 <summary><b>0 · Summary</b></summary>
 
-- **Proposed outcome:** Compliant, with no deviations (section 9).
+- **Proposed outcome:** Compliant, with no deviations (section 9). <!-- language-ok: the assessment template's own outcome value -->
 - **Top residual risk:** RR-01 (Moderate). The assistant product you run the skill in may keep its own history.
 - **Decision asked:** accept RR-01 and tell the user plainly, as section 10 proposes.
 
@@ -211,7 +312,7 @@ The skill runs inside the user's AI assistant, reads the documents the user give
 - **Trust boundaries:** your computer to your AI assistant, and your AI assistant to the AI vendor (F-03).
 - **External dependencies:** the assistant product and the AI model (C7).
 
-The drawings and their sources are in [`diagrams/`](diagrams/). They are drawn with the jqit diagram engine.
+The architecture drawings and their sources are in [`diagrams/`](diagrams/). They are drawn with the jqit diagram engine.
 
 </details>
 
@@ -281,7 +382,7 @@ Gaps raised:
 - **Architecture debt:** none found.
 - **Architecture pattern deviations:** none found.
 - **Security standard deviations:** none found.
-- **Proposed outcome:** Compliant. It stands on the named public baselines, with one accepted residual risk (RR-01).
+- **Proposed outcome:** Compliant. It stands on the named public baselines, with one accepted residual risk (RR-01). <!-- language-ok: the assessment template's own outcome value -->
 
 </details>
 
@@ -327,7 +428,7 @@ Gaps raised:
 ## Take Part
 
 - **Have an idea?** [Ask for a feature](../../issues/new/choose).
-- **Found a bug?** [Open an issue](../../issues/new/choose).
+- **Found a problem?** [Open an issue](../../issues/new/choose).
 - **Security issue?** Read the [security policy](SECURITY.md).
 - **Want to follow along?** Press **Watch**.
 
