@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="318" viewBox="0 0 720 318" role="img" aria-labelledby="t d">
+<title id="t">A drawing of a My Secure by Design run</title>
+<desc id="d">The command /mysbd -AI runs five steps, and each one ends OK. It reads the solution design and picks your control libraries or security standards. It writes an industry-standard threat model, plus AI threats, and maps the controls to recognised frameworks. It rates the residual risk, raises each deviation and waits for your review. Our own drawing of a run. Real output may differ.</desc>
+<style>
+text{font-family:'JetBrains Mono',Consolas,Menlo,'DejaVu Sans Mono',monospace;font-size:15px;fill:#F4F2FB}
+.bar{font-size:13px;fill:#A78BFA}.p{fill:#FF6B4A}.ok{fill:#2DD4BF;font-weight:600}.done{fill:#FFFFFF;font-weight:600}
+.l{animation:in .35s ease-out both}
+.l1{animation-delay:.3s}.l2{animation-delay:.9s}.l3{animation-delay:1.5s}.l4{animation-delay:2.1s}.l5{animation-delay:2.7s}.l6{animation-delay:3.3s}.l7{animation-delay:3.9s}
+@keyframes in{from{opacity:0;transform:translateX(-6px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.l{animation:none}}
+</style>
+<rect x="0.5" y="0.5" width="719" height="317" rx="10" fill="#251C19" stroke="#3A2C27"/>
+<path d="M10.5 0.5h699a10 10 0 0 1 10 10v25.5H0.5V10.5a10 10 0 0 1 10-10z" fill="#2E231F"/>
+<circle cx="22" cy="18" r="5" fill="#FF6B4A"/><circle cx="40" cy="18" r="5" fill="#EE5A24"/><circle cx="58" cy="18" r="5" fill="#FF9A2E"/>
+<text class="bar" x="360" y="23" text-anchor="middle">my secure by design</text>
+<g transform="translate(22 0)">
+<text class="l l1" y="72"><tspan class="p">$</tspan> /mysbd -AI</text>
+<text class="l l2" y="106">› 01 read the solution design <tspan class="ok">OK</tspan></text>
+<text class="l l3" y="140">› 02 references · your control libraries or security standards <tspan class="ok">OK</tspan></text>
+<text class="l l4" y="174">› 03 industry-standard threat model · plus AI threats <tspan class="ok">OK</tspan></text>
+<text class="l l5" y="208">› 04 controls · mapped to recognised frameworks <tspan class="ok">OK</tspan></text>
+<text class="l l6" y="242">› 05 residual risk · deviations raised <tspan class="ok">OK</tspan></text>
+<text class="l l7 done" y="284">» draft assessment ready · waiting for your review</text>
+</g>
+</svg>
