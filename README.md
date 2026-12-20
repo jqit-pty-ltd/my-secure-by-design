@@ -1,24 +1,24 @@
-<p align="center">
+<p align="center"> <!-- language-ok: HTML attribute or badge token, not prose -->
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="diagrams/brand/flame-for-dark.svg">
+    <source media="(prefers-color-scheme: dark)" srcset="diagrams/brand/flame-for-dark.svg"> <!-- language-ok: HTML attribute or badge token, not prose -->
     <img src="diagrams/brand/flame-for-light.svg" height="128" alt="The JQiT flame, the My Secure by Design logo">
   </picture>
 </p>
 
-<h1 align="center">My Secure by Design</h1>
+<h1 align="center">My Secure by Design</h1> <!-- language-ok: HTML attribute or badge token, not prose -->
 
-<p align="center">
-  <a href="https://github.com/jqit-pty-ltd/my-secure-by-design"><img alt="GitHub stars" src="https://img.shields.io/github/stars/jqit-pty-ltd/my-secure-by-design?style=flat&label=stars&labelColor=0B0B14&color=7C3AED"></a>
-  <a href="https://github.com/jqit-pty-ltd/my-secure-by-design/releases/latest"><img src="https://img.shields.io/github/v/release/jqit-pty-ltd/my-secure-by-design?label=release&amp;labelColor=0B0B14&amp;color=D9361A" alt="Latest release"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/licence-MIT-5B21B6?labelColor=0B0B14" alt="Licence: MIT"></a>
+<p align="center"> <!-- language-ok: HTML attribute or badge token, not prose -->
+  <a href="https://github.com/jqit-pty-ltd/my-secure-by-design"><img alt="GitHub stars" src="https://img.shields.io/github/stars/jqit-pty-ltd/my-secure-by-design?style=flat&label=stars&labelColor=0B0B14&color=7C3AED"></a> <!-- language-ok: HTML attribute or badge token, not prose -->
+  <a href="https://github.com/jqit-pty-ltd/my-secure-by-design/releases/latest"><img src="https://img.shields.io/github/v/release/jqit-pty-ltd/my-secure-by-design?label=release&amp;labelColor=0B0B14&amp;color=D9361A" alt="Latest release"></a> <!-- language-ok: HTML attribute or badge token, not prose -->
+  <a href="LICENSE"><img src="https://img.shields.io/badge/licence-MIT-5B21B6?labelColor=0B0B14" alt="Licence: MIT"></a> <!-- language-ok: HTML attribute or badge token, not prose -->
   <a href="#its-own-assessment"><img src="https://img.shields.io/badge/classification-Public-2DD4BF?labelColor=0B0B14" alt="Classification: Public"></a>
   <a href="https://github.com/jqit-pty-ltd/my-agentic-fleet"><img src="https://img.shields.io/badge/Part%20of%20My%20Agentic%20Fleet-1A1412" alt="Part of My Agentic Fleet"></a>
   <a href="#installation"><img src="https://img.shields.io/badge/Claude%20Code%20%7C%20Codex%20%7C%20Browser-B3261E" alt="Runs in Claude Code, Codex and the browser"></a>
 </p>
 
-<p align="center"><b>Secure by Design made easy.</b></p>
+<p align="center"><b>Secure by Design made easy.</b></p> <!-- language-ok: HTML attribute or badge token, not prose -->
 
-<p align="center">
+<p align="center"> <!-- language-ok: HTML attribute or badge token, not prose -->
   <a href="https://jqit-pty-ltd.github.io/my-secure-by-design/mysbd-online.html"><b>Try Public (Online) Version</b></a> ·
   <a href="#installation"><b>Install Skill - Private (Offline)</b></a> ·
   <a href="#how-it-works">See How It Works</a> ·
@@ -41,11 +41,11 @@ Details:
 
 [See How It Works](#how-it-works) · [Try Public (Online) Version](https://jqit-pty-ltd.github.io/my-secure-by-design/mysbd-online.html) · [Install Skill - Private (Offline)](#installation)
 
-<p align="center">
+<p align="center"> <!-- language-ok: HTML attribute or badge token, not prose -->
   <img src="diagrams/readme-run.svg" width="720" alt="A drawing of a run. The command /mysbd -AI reads the solution design, picks the references, models the threats plus AI threats, maps the controls and rates the residual risk. The draft then waits for your review.">
 </p>
 
-<p align="center"><sub>Our own drawing of a run. Real output may differ.</sub></p>
+<p align="center"><sub>Our own drawing of a run. Real output may differ.</sub></p> <!-- language-ok: HTML attribute or badge token, not prose -->
 
 ## Features
 
@@ -152,7 +152,7 @@ The skill turns a solution design into a draft security assessment that a person
 
 > **Note:** It runs in an AI assistant today. The [Public (Online) Version](https://jqit-pty-ltd.github.io/my-secure-by-design/mysbd-online.html) serves people who use a chat tool rather than an agent. It is a page in your browser that writes a prompt for your chat.
 
-**The ask:** run it on one design and tell us what it found. [Install the skill](#installation), or [open an issue](../../issues/new/choose) with your feedback.
+**The ask:** run it on one design and tell us what it found. [Install the skill](#installation), or [open an issue](https://github.com/jqit-pty-ltd/my-secure-by-design/issues/new/choose) with your feedback.
 
 ## Who It Is For
 
@@ -427,8 +427,8 @@ Gaps raised:
 
 ## Take Part
 
-- **Have an idea?** [Ask for a feature](../../issues/new/choose).
-- **Found a problem?** [Open an issue](../../issues/new/choose).
+- **Have an idea?** [Ask for a feature](https://github.com/jqit-pty-ltd/my-secure-by-design/issues/new/choose).
+- **Found a problem?** [Open an issue](https://github.com/jqit-pty-ltd/my-secure-by-design/issues/new/choose).
 - **Security issue?** Read the [security policy](SECURITY.md).
 - **Want to follow along?** Press **Watch**.
 
