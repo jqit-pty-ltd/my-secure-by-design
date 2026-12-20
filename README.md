@@ -8,7 +8,7 @@
 <h1 align="center">My Secure by Design</h1>
 
 <p align="center">
-  <a href="https://github.com/jqit-pty-ltd/my-secure-by-design/stargazers"><img src="https://img.shields.io/badge/%E2%98%85%20stars-GitHub-7C3AED?labelColor=0B0B14" alt="Stars on GitHub"></a>
+  <a href="https://github.com/jqit-pty-ltd/my-secure-by-design"><img alt="GitHub stars" src="https://img.shields.io/github/stars/jqit-pty-ltd/my-secure-by-design?style=flat&label=stars&labelColor=0B0B14&color=7C3AED"></a>
   <a href="https://github.com/jqit-pty-ltd/my-secure-by-design/releases/latest"><img src="https://img.shields.io/github/v/release/jqit-pty-ltd/my-secure-by-design?label=release&amp;labelColor=0B0B14&amp;color=D9361A" alt="Latest release"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/licence-MIT-5B21B6?labelColor=0B0B14" alt="Licence: MIT"></a>
   <a href="#its-own-assessment"><img src="https://img.shields.io/badge/classification-Public-2DD4BF?labelColor=0B0B14" alt="Classification: Public"></a>
