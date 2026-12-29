@@ -1,0 +1,45 @@
+name: Report a problem
+description: Tell us about something that did not work as you expected.
+title: "Problem: "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for telling us about a problem.
+
+        Please do not paste a real design, a client name, a key or any private or company data here. Make up a short example instead.
+
+        For a security problem, do not open an issue. Use the Security tab of this repository.
+
+  - type: input
+    id: version
+    attributes:
+      label: My Secure by Design version
+      description: The version you used, for example 0.4.
+      placeholder: "0.4"
+    validations:
+      required: true
+
+  - type: input
+    id: where
+    attributes:
+      label: Page or step
+      description: Which page, step or file you used.
+    validations:
+      required: true
+
+  - type: textarea
+    id: happened
+    attributes:
+      label: What happened
+      description: Tell us what you saw, in your own words.
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+      description: Tell us what you expected to happen.
+    validations:
+      required: true
