@@ -52,6 +52,41 @@
 Pick the route for the assistant product you use. Each route marked as proven was run on a clean user folder with no earlier install.
 
 <details open>
+<summary><b>Claude Code and Codex</b>, by the one-step installer</summary>
+
+One line downloads the latest release, checks its SHA-256 and places the skill for each assistant it finds. It says where it put it.
+
+Windows (PowerShell):
+
+```
+irm https://github.com/jqit-pty-ltd/my-secure-by-design/releases/latest/download/install.ps1 | iex
+```
+
+macOS and Linux:
+
+```
+curl -fsSL https://github.com/jqit-pty-ltd/my-secure-by-design/releases/latest/download/install.sh | sh
+```
+
+If you would rather not pipe a script straight into a shell, use the two-line form. The first line downloads the script and shows its SHA-256. Compare that value with the line for the script in the `SHA256SUMS` file of the [latest release](https://github.com/jqit-pty-ltd/my-secure-by-design/releases/latest). If they match, run the second line.
+
+Windows (PowerShell):
+
+```
+irm https://github.com/jqit-pty-ltd/my-secure-by-design/releases/latest/download/install.ps1 -OutFile install.ps1; (Get-FileHash install.ps1).Hash.ToLower()
+powershell -ExecutionPolicy Bypass -File .\install.ps1
+```
+
+macOS and Linux:
+
+```
+curl -fsSLO https://github.com/jqit-pty-ltd/my-secure-by-design/releases/latest/download/install.sh && (sha256sum install.sh 2>/dev/null || shasum -a 256 install.sh)
+sh install.sh
+```
+
+</details>
+
+<details>
 <summary><b>Claude Code</b>, by marketplace (proven)</summary>
 
 Run these two commands inside Claude Code:
@@ -71,42 +106,6 @@ Run these two commands in a terminal:
 ```
 codex plugin marketplace add jqit-pty-ltd/my-secure-by-design
 codex plugin add mysbd@my-secure-by-design
-```
-
-</details>
-
-<details>
-<summary><b>Claude Code and Codex</b>, by the one-step installer</summary>
-
-Windows (PowerShell):
-
-```
-irm https://github.com/jqit-pty-ltd/my-secure-by-design/releases/latest/download/install.ps1 | iex
-```
-
-macOS and Linux:
-
-```
-curl -fsSL https://github.com/jqit-pty-ltd/my-secure-by-design/releases/latest/download/install.sh | sh
-```
-
-To check the script before you run it, download it from the [latest release](https://github.com/jqit-pty-ltd/my-secure-by-design/releases/latest). Compare its SHA-256 with the SHA256SUMS list on that page, then run it.
-
-</details>
-
-<details>
-<summary><b>Claude Code or Codex</b>, by hand</summary>
-
-**Claude Code.** Copy this repository into the `skills` folder of your Claude Code configuration folder, so that `SKILL.md` sits at `skills/mysbd/SKILL.md`. On Windows the configuration folder is `%USERPROFILE%\.claude`, and on macOS and Linux it is `~/.claude`:
-
-```
-git clone https://github.com/jqit-pty-ltd/my-secure-by-design ~/.claude/skills/mysbd
-```
-
-**Codex.** Copy this repository into the `skills` folder of your Codex home folder, which is `~/.codex` unless you changed it:
-
-```
-git clone https://github.com/jqit-pty-ltd/my-secure-by-design ~/.codex/skills/mysbd
 ```
 
 </details>
